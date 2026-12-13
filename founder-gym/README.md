@@ -1,0 +1,10 @@
+# Founder Gym
+
+A daily training game for entrepreneur skills. Open `index.html` in any browser; no install or account needed.
+
+- **Today's training**: 5 challenges a day across decision making, risk taking, finance, negotiation, leadership and marketing. Each day has a focus skill. Finance, risk and negotiation drills are generated with new numbers every time. Before each answer is revealed you rate how sure you are, which trains calibration.
+- **Startup run**: a 12-month company simulation with random events. Manage cash, MRR, burn, morale and reputation, then get a valuation.
+- **Stats**: level and XP, streaks, skill radar, 14-day activity, confidence calibration, badges and run history.
+- **Lessons**: the principle behind each challenge, unlocked as you meet it.
+
+Progress is saved in your browser (localStorage), so it stays on the device and browser you play on.

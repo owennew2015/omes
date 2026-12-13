@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Founder Gym</title>
+<meta name="claude:search" content="Founder Gym is a daily training game for entrepreneur skills: decision making, risk taking, finance, negotiation, leadership and marketing. Each day brings a fresh set of business scenarios and number drills, plus a 12-month startup simulation where your choices move cash, revenue, morale and reputation. A stats page shows levels, XP, streaks, a skill radar, confidence calibration and badges, styled like a metro map.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0e1116);--ink:light-dark(#111418,#eef1f5);--mute:light-dark(#5b6470,#9aa4b2);
+--line:light-dark(#e3e6ea,#262c35);--card:light-dark(#f4f6f8,#161b22);--blk:light-dark(#111418,#eef1f5);
+--dec:#0a5cff;--risk:#e6261f;--fin:#00a05a;--neg:#ffb400;--lead:#8e44ad;--mkt:#e5007d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.1;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid var(--dec);outline-offset:2px}
+.wrap{max-width:980px;margin:0 auto;padding:0 16px}
+header{background:var(--blk);color:var(--bg)}
+header .wrap{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding-block:14px}
+.logo{display:flex;align-items:center;gap:10px;margin-right:auto}
+.logo h1{font-size:24px;font-weight:800}
+.chip{display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:14px;padding:6px 12px;border-radius:99px;background:color-mix(in srgb,var(--bg) 14%,transparent)}
+nav{border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5}
+nav .wrap{display:flex;gap:4px;overflow-x:auto}
+nav a{flex:none;padding:14px 14px 12px;text-decoration:none;color:var(--mute);font-weight:600;border-bottom:4px solid transparent}
+nav a.on{color:var(--ink);border-color:var(--ink)}
+main.wrap{padding-top:28px;padding-bottom:64px}
+.metro{position:relative;display:flex;justify-content:space-between;margin:8px 4px 26px}
+.metro::before{content:"";position:absolute;left:12px;right:12px;top:15px;height:8px;border-radius:4px;background:var(--line)}
+.metro .fill{position:absolute;left:12px;top:15px;height:8px;border-radius:4px;background:var(--ink);transition:width .4s}
+.st{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;width:56px;font-size:12px;font-weight:600;color:var(--mute);text-align:center}
+.st i{width:38px;height:38px;border-radius:50%;border:7px solid var(--c);background:var(--bg);display:grid;place-items:center;font-style:normal;font-size:13px;font-weight:800;color:var(--ink)}
+.st.done i{background:var(--c);color:#fff}
+.st.cur i{transform:scale(1.15);box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 30%,transparent)}
+.card{background:var(--card);border-radius:18px;padding:22px;margin-bottom:18px}
+.tag{display:inline-block;font-size:13px;font-weight:800;padding:3px 10px;border-radius:99px;color:#fff;background:var(--c)}
+.tag.neg,.st.neg.done i{color:#111}
+.q h2{font-size:clamp(24px,4vw,34px);font-weight:800;margin:10px 0 8px}
+.q p{margin:0 0 16px;font-size:17px;max-width:68ch}
+.opts{display:grid;gap:10px}
+.opt{display:block;width:100%;text-align:left;padding:14px 16px;min-height:48px;border-radius:12px;border:2px solid var(--line);background:var(--bg);font-size:16px}
+.opt:hover:not([disabled]){border-color:var(--ink)}
+.opt.pick{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.opt[disabled]{cursor:default}
+.opt.best{border-color:var(--fin);background:color-mix(in srgb,var(--fin) 10%,var(--bg))}
+.opt.bad{border-color:var(--risk);background:color-mix(in srgb,var(--risk) 8%,var(--bg))}
+.opt small{display:block;margin-top:6px;color:var(--mute);font-size:14px}
+.conf{margin-top:16px;padding:16px;border-radius:12px;border:2px dashed var(--line)}
+.conf b{display:block;margin-bottom:10px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{padding:12px 20px;min-height:46px;border-radius:12px;border:0;background:var(--ink);color:var(--bg);font-weight:800}
+.btn.alt{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.btn.sm{padding:8px 14px;min-height:40px;font-weight:600}
+.lesson{margin-top:16px;padding:16px 18px;border-radius:12px;background:var(--bg);border-left:8px solid var(--c)}
+.lesson h3{font-size:18px;margin-bottom:4px}
+.lesson p{margin:0}
+.xp{font-weight:800;font-size:20px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
+.tile{background:var(--card);border-radius:16px;padding:16px 18px}
+.tile .k{font-size:14px;color:var(--mute);font-weight:600}
+.tile .v{font-size:32px;font-weight:800;line-height:1.1}
+.tile .s{font-size:14px;color:var(--mute)}
+.bar{height:10px;border-radius:5px;background:var(--line);overflow:hidden;margin-top:8px}
+.bar>span{display:block;height:100%;background:var(--c,var(--ink))}
+.sk{display:grid;grid-template-columns:9em minmax(0,1fr) 4.5em;gap:10px;align-items:center;margin:10px 0;font-size:15px}
+.sk .bar{margin:0;height:14px;border-radius:7px}
+.sec{margin:34px 0 12px;font-size:24px;font-weight:800}
+.two{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));align-items:start}
+.days{display:flex;align-items:flex-end;gap:4px;height:120px;padding-top:8px}
+.days div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:11px;color:var(--mute);gap:4px}
+.days span{width:100%;border-radius:4px 4px 0 0;background:var(--dec);min-height:2px}
+.badges{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,180px),1fr))}
+.bdg{padding:12px 14px;border-radius:12px;border:2px solid var(--line);font-size:14px}
+.bdg b{display:block;font-size:15px}
+.bdg.got{border-color:var(--neg);background:color-mix(in srgb,var(--neg) 12%,var(--bg))}
+.bdg:not(.got){color:var(--mute)}
+.lessons{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr))}
+.lessons .lesson{margin:0;background:var(--card)}
+.lessons .lock{opacity:.55}
+.metrics{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,108px),1fr));margin-bottom:14px}
+.metrics .tile .v{font-size:24px}
+.up{color:var(--fin)}.down{color:var(--risk)}
+.note{font-size:14px;color:var(--mute)}
+.hero{display:flex;gap:18px;align-items:flex-end;flex-wrap:wrap;margin-bottom:12px}
+.hero h2{font-size:clamp(30px,5vw,46px);font-weight:800}
+.hero p{margin:4px 0 0;color:var(--mute)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:grid;place-items:center;padding:16px;z-index:20}
+.modal .card{max-width:420px;margin:0;background:var(--bg)}
+svg text{fill:var(--ink);font-family:Figtree,sans-serif}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="logo"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><path d="M3 26h9l10-18h9" fill="none" stroke="#ffb400" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="26" r="4" fill="#0a5cff"/><circle cx="22" cy="8" r="4" fill="#e6261f"/></svg><h1>Founder Gym</h1></div>
+  <span class="chip" id="hLevel">Level 1</span>
+  <span class="chip" id="hStreak">Streak 0</span>
+</div></header>
+<nav><div class="wrap">
+  <a href="#today" data-v="today">Today's training</a>
+  <a href="#run" data-v="run">Startup run</a>
+  <a href="#stats" data-v="stats">Stats</a>
+  <a href="#lessons" data-v="lessons">Lessons</a>
+</div></nav>
+<main class="wrap" id="app"><p>Loading…</p></main>
+<div id="modal"></div>
+
+<script>
+{
+const SK={dec:'Decision making',risk:'Risk taking',fin:'Finance',neg:'Negotiation',lead:'Leadership',mkt:'Marketing'};
+const SKS=Object.keys(SK);
+
+// concept key: [skill, name, text]
+const CON={
+sunk:['dec','Sunk cost fallacy','Money and time already spent are gone either way. Judge a project only by its future costs and benefits.'],
+doors:['dec','One-way vs two-way doors','Reversible decisions should be made fast. Irreversible ones deserve slow, careful thought and more data.'],
+test:['dec','Test, don\'t debate','When an experiment is cheap, real user behaviour beats opinions, seniority and taste.'],
+focus:['dec','Focus beats spread','Startups die more often from doing too many things than too few. Win the segment with the sharpest pain, then expand.'],
+premortem:['dec','Pre-mortem','Imagine the project has already failed and list why. It surfaces risks that excitement hides.'],
+opp:['dec','Opportunity cost','The true cost of a choice includes the best alternative you give up to make it.'],
+saydo:['dec','Say vs do','Compliments are cheap. Pre-orders, deposits and time spent are real evidence of demand.'],
+asym:['risk','Asymmetric bets','Prefer bets with a small, capped downside and a large possible upside, and run many of them.'],
+ruin:['risk','Avoid ruin','A bet that can end the company is bad even with good odds: once you lose it, you never get to play again.'],
+afford:['risk','Affordable loss','Decide in advance how much you can lose without disaster, then experiment freely inside that limit.'],
+conc:['risk','Concentration risk','When one customer, supplier or channel holds most of your revenue, its decisions become your fate.'],
+scen:['risk','Scenario planning','For risks you can see coming, prepare a cheap plan B before you need it.'],
+ev:['risk','Expected value','Probability × payoff. Compare options by expected value, then check that the worst case is survivable.'],
+compound:['risk','Compound probability','Independent things that must all go right multiply: three 80% steps give only about a 51% chance.'],
+unit:['fin','Unit economics','Growth only helps if each customer earns more than it costs to win and serve them.'],
+cash:['fin','Cash flow is king','Profitable companies still die when cash runs out before payments arrive. Manage timing, not just totals.'],
+pricing:['fin','Pricing power','If nobody ever complains about price, you are probably too cheap. Test increases on new customers first.'],
+breakeven:['fin','Break-even point','Fixed costs ÷ (price − variable cost per unit) = units you must sell before you make any profit.'],
+runway:['fin','Runway','Cash ÷ net monthly burn (costs minus revenue) = months until the money runs out.'],
+margin:['fin','Gross margin vs markup','Margin is profit ÷ price; markup is profit ÷ cost. Mixing them up leads to underpricing.'],
+ltv:['fin','LTV : CAC','Lifetime value (monthly revenue × margin ÷ monthly churn) should be at least 3× the cost to acquire a customer.'],
+batna:['neg','BATNA','Your Best Alternative To a Negotiated Agreement is your real power. Improve it before you sit down.'],
+anchor:['neg','Anchoring','The first number sets the range. Open ambitiously, with a reason that makes the number credible.'],
+interests:['neg','Interests over positions','Behind every "no" is a need. Trade things that are cheap for you but valuable to them.'],
+deadline:['neg','Artificial deadlines','"Decide today" is often a tactic. Test it calmly; good deals rarely vanish overnight.'],
+vesting:['neg','Founder vesting','Equity should be earned over time (often 4 years with a 1-year cliff) so a founder who leaves early doesn\'t keep a large share.'],
+zopa:['neg','ZOPA','The Zone Of Possible Agreement lies between the seller\'s minimum and the buyer\'s maximum. No overlap means no deal on these terms.'],
+candor:['lead','Care personally, challenge directly','Clear, specific, private feedback is a kindness. Silence lets problems grow until they become firings.'],
+delegate:['lead','Delegate outcomes','Hand off outcomes, not tasks, with clear decision rights. Your attention is the company\'s scarcest resource.'],
+transp:['lead','Transparency','Share bad news early, together with a plan. Trust lost by spinning numbers is hard to win back.'],
+culture:['lead','Hire for character','How someone treats people with no power over them predicts how they will treat your team.'],
+wins:['lead','Small wins','After a setback, a quick, visible win rebuilds momentum faster than a speech.'],
+position:['mkt','Positioning','One clear promise to one audience beats a long list of features for everyone.'],
+unscal:['mkt','Do things that don\'t scale','Your first customers come from hand-to-hand effort, not big campaigns.'],
+bucket:['mkt','Leaky bucket','Pouring users into a product that loses them is waste. Fix retention before buying growth.'],
+pricewar:['mkt','Avoid price wars','Matching a cheaper rival trains customers to buy on price. Compete on what makes you different.'],
+proof:['mkt','Social proof','Skeptical buyers trust results from their peers more than your own claims.']
+};
+
+// scenarios: [id, skill, title, prompt, concept, [[option, score 0-3, feedback]...]]
+const SC=[
+['s1','dec','The feature nobody uses','You spent 8 months and $60k building a reporting feature. Beta users barely touch it, and a competitor just launched a better version for free.','sunk',[
+ ['Keep polishing it. You have invested too much to stop now.',0,'That is the sunk cost talking. The $60k is gone whichever way you choose.'],
+ ['Retire it and move the team to what users actually use.',3,'Right. Only future value matters, and users have already told you where it is.'],
+ ['Charge for it to win back what you spent.',1,'People won\'t pay for something they don\'t use, especially when a free alternative exists.'],
+ ['Give it two more weeks with 20 users and a clear kill rule.',2,'Reasonable if you truly have new hypotheses, but the evidence is already strong.']]],
+['s2','dec','Two debates, one week','Your team has argued for a week about two things: the name of an internal tool and signing a 5-year office lease.','doors',[
+ ['Pick the tool name today; take the lease slowly and gather data.',3,'Yes. A name is easy to change; a 5-year lease is not.'],
+ ['Run both through the same careful process.',1,'Treating every decision as permanent makes the whole company slow.'],
+ ['Decide both fast. Speed always wins.',1,'Speed suits reversible decisions. The lease could lock you in for years.'],
+ ['Put both off until next quarter.',0,'Delay has a cost too, and the cheap decision should not wait at all.']]],
+['s3','dec','Blue or green?','Your co-founder insists the sign-up button should be blue. You think green. Both of you feel strongly, and you get 2,000 visitors a day.','test',[
+ ['Run an A/B test for a week and let the numbers decide.',3,'With that traffic, a test is cheap and ends the argument with evidence.'],
+ ['The CEO decides. That is what titles are for.',1,'It ends the debate, but on rank, not on evidence.'],
+ ['Ask friends on social media which they like.',0,'Your friends are not your customers, and saying is not clicking.'],
+ ['Compromise on teal.',0,'Splitting the difference pleases no one and teaches you nothing.']]],
+['s4','dec','Five good markets','Interviews show five promising customer segments. You have 9 months of runway and a team of four.','focus',[
+ ['Go deep on the one with the most painful problem.',3,'Focus lets a small team win one market completely, and that becomes your base.'],
+ ['Chase all five to maximise your chances.',0,'Four people across five markets means doing none of them well.'],
+ ['Pick the biggest market on paper.',1,'Size matters less than urgency. Large markets are often crowded and slow to buy.'],
+ ['Pick two and split the team.',2,'Better than five, but still halves your speed in each.']]],
+['s5','dec','Launch-day excitement','The team is thrilled about next week\'s big launch campaign. Everyone says it will be huge.','premortem',[
+ ['Hold a 30-minute pre-mortem: "It flopped. Why?"',3,'Cheap insurance. Teams spot far more risks when they imagine failure has already happened.'],
+ ['Launch now while energy is high.',1,'Energy is good, but unexamined optimism hides fixable risks.'],
+ ['Ask one advisor whether it is a good idea.',1,'A single outside opinion rarely sees your specific risks.'],
+ ['Delay a month for more polish.',0,'Polish rarely fixes what actually goes wrong at a launch.']]],
+['s6','dec','The tempting side project','A large company offers $40k for a custom project. It would take your whole team for 2 months and pause your product.','opp',[
+ ['Take it. Cash is cash.',1,'The real price is two months of product progress, which may be worth far more.'],
+ ['Decline and stay on the roadmap.',2,'Defensible: you protect focus, but you may be leaving money on the table.'],
+ ['Shape the scope so the work becomes a reusable product feature, then take it.',3,'Best of both: you get paid to build something on your own roadmap.'],
+ ['Take it and keep building the product at night.',0,'A burned-out team does both jobs badly.']]],
+['s7','dec','"We\'d definitely use it"','You interviewed 10 potential customers. 8 said they would "definitely use" your app.','saydo',[
+ ['Ask them for a pre-order or deposit before you build.',3,'Real commitment is the only reliable signal. Watch how many of the 8 actually pay.'],
+ ['Start building. 80% demand is great.',0,'Polite enthusiasm is not demand. Many of those 8 will never pay.'],
+ ['Interview 10 more people the same way.',1,'More of the same weak signal is still a weak signal.'],
+ ['Pitch investors on 80% purchase intent.',0,'Experienced investors will discount that number heavily.']]],
+['r1','risk','A cheap experiment','You could spend $2k and one weekend testing a new sales channel. It will probably fail, but if it works it could bring 10× your current leads.','asym',[
+ ['Do it. The downside is small and the upside is huge.',3,'Classic asymmetric bet. Lose a little often, win big occasionally.'],
+ ['Skip it. It will probably fail.',0,'Judging only on the odds ignores the size of the payoff.'],
+ ['Spend $20k to test it properly.',1,'Ten times the cost for the first test throws away the asymmetry.'],
+ ['Wait for competitors to try it first.',1,'By then the channel may be crowded and expensive.']]],
+['r2','risk','Double or nothing','An investor offers to double your money if you put all of the company\'s cash into one launch event. Your honest estimate: 70% chance of success.','ruin',[
+ ['Decline. A 30% chance of death is not worth it.',3,'Right. Positive expected value doesn\'t matter if losing ends the game.'],
+ ['Accept. 70% is good odds.',0,'Nearly one in three times the company is gone. Never risk ruin for a gain you can live without.'],
+ ['Bet only the cash you could lose and still survive.',2,'A good instinct: size the bet so failure is survivable.'],
+ ['Accept, and raise a loan in case it fails.',0,'That stacks debt on top of the risk of ruin.']]],
+['r3','risk','Time to quit the job?','Your side project makes $1,500 a month and grows 10% a month. You have 4 months of savings.','afford',[
+ ['Quit now and go all in.',1,'Brave, but 4 months is a thin cushion if growth stalls.'],
+ ['Set a trigger, such as covering living costs for 3 months, and quit when you hit it.',3,'You decide your affordable loss in advance and jump with evidence, not hope.'],
+ ['Never quit. Too risky.',0,'Avoiding all risk also avoids the opportunity.'],
+ ['Quit and take a personal loan for runway.',0,'Borrowing to fund an unproven business raises the stakes without raising the odds.']]],
+['r4','risk','One giant customer','80% of your revenue comes from one big customer. They seem happy.','conc',[
+ ['Actively land smaller customers to bring them under 30%.',3,'Diversifying protects you from a single budget cut or new manager.'],
+ ['Offer them a discount for a 3-year contract.',2,'It buys time, but you remain dependent.'],
+ ['Do nothing. They are happy.',0,'Happy today does not mean around tomorrow.'],
+ ['Raise their prices. They need you.',0,'Pushing your only big customer adds risk to the risk.']]],
+['r5','risk','A rule change on the horizon','There is roughly a 40% chance that a new regulation in 6 months will ban your main feature.','scen',[
+ ['Have a small team build a compliant plan B now.',3,'Cheap preparation turns a possible disaster into an inconvenience.'],
+ ['Ignore it. 60% says it won\'t happen.',0,'A 40% chance of losing your main feature is far too high to ignore.'],
+ ['Pivot the whole company now.',1,'Overreacting throws away the 60% case where nothing changes.'],
+ ['Rely on lobbying to stop it.',1,'Worth doing, but it is not a plan if lobbying fails.']]],
+['f1','fin','Growing into a hole','Revenue doubled this year, but you are losing more money every month than before.','unit',[
+ ['Check unit economics: does each sale actually make money?',3,'If each customer loses money, growth just digs the hole faster.'],
+ ['Celebrate and hire to grow faster.',0,'Scaling a money-losing model scales the losses.'],
+ ['Cut all marketing immediately.',1,'It might help, but you don\'t yet know where the leak is.'],
+ ['Raise prices across the board right now.',1,'Possibly right, but act after you know the numbers.']]],
+['f2','fin','Waiting for the cheque','A client will pay you $50k in 90 days. You have $20k in the bank and spend $15k a month.','cash',[
+ ['Ask for part of the payment upfront and trim costs until the money arrives.',3,'You manage the timing gap that would otherwise sink a profitable deal.'],
+ ['It\'s fine, the money is coming.',0,'$20k covers about 6 weeks; the cheque arrives in 13.'],
+ ['Take a 12-month high-interest loan.',1,'It works, but costs more than needed for a 6-week gap.'],
+ ['Stop paying suppliers for a while.',0,'That damages relationships and your reputation.']]],
+['f3','fin','Nobody complains','Customers love your product. In a year, nobody has complained about the price.','pricing',[
+ ['Test a higher price on new customers.',3,'Low-risk way to discover what your product is really worth.'],
+ ['Keep the price. Don\'t rock the boat.',1,'Safe, but you may be leaving a lot of profit behind.'],
+ ['Double the price for everyone tomorrow.',1,'Might be justified, but it risks a backlash without data.'],
+ ['Lower the price to grow faster.',0,'Nothing suggests price is holding you back.']]],
+['n1','neg','The distributor\'s demand','A distributor wants exclusive rights and a 40% margin. You have no other distributor lined up.','batna',[
+ ['Talk to two other distributors before you reply.',3,'Improving your alternative is the strongest move you can make.'],
+ ['Accept. You need distribution.',1,'You may be locked into bad terms with no leverage.'],
+ ['Demand 20% or walk away.',0,'A bluff with no alternative behind it is easy to call.'],
+ ['Counter at 35% right away.',1,'Fine as a counter, but you\'re still negotiating from weakness.']]],
+['n2','neg','"So, what\'s your price?"','A client asks your price for a consulting project. You know the market rate is $15k–25k.','anchor',[
+ ['Open at $28k and explain the value and results behind it.',3,'An ambitious, justified anchor pulls the final number up.'],
+ ['Ask for their budget first, then match it.',2,'Useful when you know nothing; here you know the market, so anchoring first helps you.'],
+ ['Quote $12k to be sure you win it.',0,'You anchored low and signalled low value.'],
+ ['"Whatever you think is fair."',0,'You handed them the anchor.']]],
+['n3','neg','The supplier won\'t budge','Your supplier refuses to lower the unit price. You need lower costs.','interests',[
+ ['Ask what they value: faster payment, bigger orders, a longer contract.',3,'Trading on their interests often unlocks a better deal than arguing about price.'],
+ ['Threaten to switch suppliers.',1,'Only works if you really can, and it hurts the relationship.'],
+ ['Accept the price.',0,'You gave up before exploring options.'],
+ ['Propose splitting the difference.',1,'Possible, but it leaves value unexplored.']]],
+['n4','neg','"Today only"','A buyer offers $80k for your side business. You hoped for $100k. They say: take it or leave it, today.','deadline',[
+ ['Calmly ask for a few days and share data that supports a higher price.',3,'You test the deadline without burning the deal.'],
+ ['Take it. A bird in the hand.',1,'Maybe fine, but you let pressure decide for you.'],
+ ['Reject angrily.',0,'Emotion ends negotiations; it doesn\'t improve them.'],
+ ['Counter at $150k.',1,'An anchor with no basis just looks unserious.']]],
+['n5','neg','Splitting the company','You are starting a company with a friend. They propose a 50/50 equity split, effective now.','vesting',[
+ ['Agree on a split, with 4-year vesting and a 1-year cliff for both.',3,'Vesting protects both of you if someone leaves early.'],
+ ['50/50, no vesting. You trust each other.',0,'Trust doesn\'t stop life events; an early leaver would keep half.'],
+ ['Argue for 70/30 for a few weeks.',1,'The split matters less than vesting, and weeks of arguing cost momentum.'],
+ ['Decide later once you see who works harder.',0,'Unclear ownership is a classic co-founder breakup cause.']]],
+['l1','lead','The struggling early hire','A loyal early employee is struggling in their expanded role. Others have started to notice.','candor',[
+ ['Give clear, private feedback with specific expectations, support and a timeline.',3,'Direct and caring. They deserve to know and to get a fair chance.'],
+ ['Say nothing. They\'ve been loyal.',0,'Silence feels kind but lets the problem grow.'],
+ ['Let them go right away.',1,'Fast, but skips a fair chance and worries the team.'],
+ ['Quietly hire a manager above them.',0,'They will find out, and trust will break.']]],
+['l2','lead','80-hour weeks','You work 80 hours a week and every decision needs your approval.','delegate',[
+ ['Define who decides what; hand off reversible decisions with clear goals.',3,'You free yourself while the team grows its judgement.'],
+ ['Work harder. It\'s a phase.',0,'You become the bottleneck that limits the whole company.'],
+ ['Hire an assistant to fit in more meetings.',1,'Treats the symptom, not the cause.'],
+ ['Delegate everything at once.',1,'Too sudden. People need context and clear decision rights.']]],
+['l3','lead','A bad quarter','You missed your quarterly target badly. The investor update is due Friday.','transp',[
+ ['Share the real numbers, what you learned and your plan.',3,'Investors forgive misses; they don\'t forgive surprises.'],
+ ['Skip this month\'s update.',0,'Silence makes people assume the worst.'],
+ ['Lead with flattering vanity metrics.',0,'Experienced readers notice, and trust drops.'],
+ ['Send a short update with no detail.',1,'Better than nothing, but it looks like hiding.']]],
+['l4','lead','Brilliant but rude','A brilliant senior engineer aced the interviews but was rude to your receptionist.','culture',[
+ ['Pass on them.',3,'One toxic person can cost you several good ones.'],
+ ['Hire. Skill is what matters.',0,'Behaviour toward people without power predicts how they treat the team.'],
+ ['Hire on a 3-month trial.',1,'You are still bringing the behaviour inside.'],
+ ['Check references specifically about teamwork first.',2,'A sensible step if you are unsure, but the warning was clear.']]],
+['l5','lead','After the flop','A launch failed. The team is quiet and discouraged.','wins',[
+ ['Run an honest retro, then set a small goal you can hit this week.',3,'Learning plus a quick win rebuilds confidence.'],
+ ['Order pizza and move on.',1,'Nice, but nothing is learned or rebuilt.'],
+ ['Push harder. Results fix morale.',0,'Pressure on a discouraged team usually backfires.'],
+ ['Don\'t mention it.',0,'Pretending it didn\'t happen makes people anxious.']]],
+['m1','mkt','Ten features on the homepage','Your app does 10 things. Your homepage lists all 10, and visitors leave in seconds.','position',[
+ ['Lead with one sharp promise for one audience.',3,'Clarity converts. Visitors decide in seconds whether you are for them.'],
+ ['Build more features to stand out.',0,'More features make the message even blurrier.'],
+ ['Redesign the list to look nicer.',1,'Better design won\'t fix an unclear message.'],
+ ['Add an explainer video.',1,'Helps a little, but most people won\'t watch it.']]],
+['m2','mkt','$1,000 to find customers','You have $1,000 and need your first 50 customers.','unscal',[
+ ['Personally reach out to and onboard 50 people who fit your target.',3,'Unscalable effort gets you customers and deep learning.'],
+ ['Run broad social media ads.',1,'$1,000 spread thin rarely finds the right first customers.'],
+ ['Rent a billboard.',0,'Expensive, untargeted and impossible to learn from.'],
+ ['Sponsor a big conference.',0,'$1,000 doesn\'t buy much presence, and it is slow.']]],
+['m3','mkt','The leaky bucket','60% of new users leave in their first week. Marketing asks for double the ad budget.','bucket',[
+ ['Fix onboarding and retention first.',3,'Every dollar of ads is wasted while most users leave.'],
+ ['Double the ads.',0,'You pay twice to lose twice the users.'],
+ ['Split the budget between both equally.',1,'Better, but retention is the bottleneck.'],
+ ['Launch a referral program.',1,'People rarely refer a product they abandon.']]],
+['m4','mkt','The price cut','A competitor cuts prices by 30%.','pricewar',[
+ ['Double down on what makes you different, for buyers who value it.',3,'Compete where you are strong, not where they are cheapest.'],
+ ['Match the price.',1,'Margins fall and customers learn to wait for discounts.'],
+ ['Cut by 40% to win.',0,'A price war usually ends with both companies weaker.'],
+ ['Change your whole product.',0,'Panic is not a strategy.']]],
+['m5','mkt','Skeptical buyers','You are launching a B2B tool to cautious, risk-averse buyers.','proof',[
+ ['Publish 3 case studies with real results from pilot customers.',3,'Peers\' numbers are the most convincing proof.'],
+ ['Call it "industry-leading" everywhere.',0,'Every company says that; buyers ignore it.'],
+ ['Offer a free trial only.',2,'Helps, but skeptical buyers often won\'t even start one without proof.'],
+ ['Send a cold email blast.',1,'Cold claims to cautious buyers rarely land.']]]
+];
+
+// ---------- helpers ----------
+const $=s=>document.querySelector(s);
+const app=$('#app');
+const fmt=n=>'$'+Math.round(n).toLocaleString('en-US');
+const fk=n=>(n<0?'−':'')+'$'+(Math.abs(n)>=1000?(Math.abs(n)/1000).toFixed(Math.abs(n)>=10000?1:2).replace(/\.?0+$/,'')+'M':Math.round(Math.abs(n))+'k');
+const todayKey=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const dayNum=k=>{const [y,m,d]=k.split('-').map(Number);return Math.round(new Date(y,m-1,d).getTime()/864e5)};
+function rngFrom(str){let h=1779033703^str.length;for(let i=0;i<str.length;i++){h=Math.imul(h^str.charCodeAt(i),3432918353);h=h<<13|h>>>19}
+ let a=h>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const pick=(r,a)=>a[Math.floor(r()*a.length)];
+const between=(r,a,b,step=1)=>a+Math.floor(r()*((b-a)/step+1))*step;
+function shuffle(r,a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+
+// ---------- state ----------
+const KEY='founderGym.v1';
+const blank=()=>({xp:0,sk:Object.fromEntries(SKS.map(s=>[s,{xp:0,h:[]}])),days:{},daily:null,streak:0,bestStreak:0,lastDone:null,
+ conf:{50:[0,0],75:[0,0],95:[0,0]},seen:[],con:{},runs:[],run:null,total:0,perfect:0});
+let S;
+try{S=Object.assign(blank(),JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){S=blank()}
+for(const s of SKS)S.sk[s]=S.sk[s]||{xp:0,h:[]};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+const LEVELS=['Dreamer','Side hustler','Founder','Operator','Builder','Scaler','Serial founder','Visionary','Mogul','Legend'];
+const lvl=xp=>Math.floor(Math.sqrt(xp/60))+1;
+const lvlXp=l=>60*(l-1)**2;
+const title=l=>LEVELS[Math.min(l-1,LEVELS.length-1)];
+const rating=s=>{const h=S.sk[s].h;return h.length?Math.round(h.reduce((a,b)=>a+b,0)/h.length/3*100):0};
+
+// ---------- drills (generated, so every day is new) ----------
+function opts4(r,correct,others,fmtf,okTxt,badTxt){
+ const seen=new Set([fmtf(correct)]);const o=[[fmtf(correct),3,okTxt]];
+ for(const v of others){const t=fmtf(v);if(!seen.has(t)&&v>0){seen.add(t);o.push([t,0,badTxt])}if(o.length===4)break}
+ let k=1.35;while(o.length<4){const t=fmtf(correct*k);if(!seen.has(t)){seen.add(t);o.push([t,0,badTxt])}k+=.4}
+ return shuffle(r,o)}
+const DR={
+ fin:[
+  r=>{const prod=pick(r,[['candle shop','candle'],['coffee roastery','bag of coffee'],['T-shirt brand','T-shirt'],['meal-kit startup','meal kit'],['phone-case store','case']]);
+   const F=between(r,10,60)*1000,P=between(r,15,90,5),V=Math.round(P*pick(r,[.3,.4,.5,.6]));const u=Math.ceil(F/(P-V));
+   return{s:'fin',t:'Break-even',c:'breakeven',q:`Your ${prod[0]} has ${fmt(F)} in monthly fixed costs. Each ${prod[1]} sells for ${fmt(P)} and costs ${fmt(V)} to make. How many must you sell each month to break even?`,
+    o:opts4(r,u,[Math.ceil(F/P),Math.ceil(F/V),Math.ceil(F/(P+V))],v=>Math.ceil(v).toLocaleString('en-US')+' units','Correct.','Not quite.'),
+    x:`${fmt(F)} ÷ (${fmt(P)} − ${fmt(V)}) = ${fmt(F)} ÷ ${fmt(P-V)} ≈ ${u.toLocaleString('en-US')} units.`}},
+  r=>{const C=between(r,120,600,20)*1000,B=between(r,25,80,5)*1000,R=Math.round(B*pick(r,[.2,.3,.4,.5])/1000)*1000;const m=C/(B-R);
+   return{s:'fin',t:'Runway',c:'runway',q:`You have ${fmt(C)} in the bank. Monthly costs are ${fmt(B)} and monthly revenue is ${fmt(R)}. How many months of runway do you have?`,
+    o:opts4(r,m,[C/B,C/(B+R),(C-R)/B],v=>v.toFixed(1)+' months','Correct.','Not quite.'),
+    x:`Net burn = ${fmt(B)} − ${fmt(R)} = ${fmt(B-R)}. Runway = ${fmt(C)} ÷ ${fmt(B-R)} ≈ ${m.toFixed(1)} months.`}},
+  r=>{const P=between(r,20,200,5),U=Math.round(P*pick(r,[.25,.35,.4,.55,.6]));const g=(P-U)/P*100;
+   return{s:'fin',t:'Gross margin',c:'margin',q:`You sell a product for ${fmt(P)}. It costs you ${fmt(U)} to produce and deliver. What is your gross margin?`,
+    o:opts4(r,g,[(P-U)/U*100,U/P*100,g+12],v=>v.toFixed(0)+'%','Correct.','Not quite. Check whether you divided by price or by cost.'),
+    x:`(${fmt(P)} − ${fmt(U)}) ÷ ${fmt(P)} = ${g.toFixed(0)}%. Dividing by cost instead gives markup: ${((P-U)/U*100).toFixed(0)}%.`}},
+  r=>{const a=between(r,20,150,5),m=pick(r,[.6,.7,.75,.8]),c=pick(r,[.02,.03,.04,.05,.08]),K=between(r,100,900,50);const L=a*m/c,ratio=L/K;
+   return{s:'fin',t:'LTV : CAC',c:'ltv',q:`A subscriber pays ${fmt(a)}/month at a ${m*100}% gross margin. ${(c*100).toFixed(0)}% of subscribers cancel each month. You spend ${fmt(K)} to acquire each one. What is your LTV:CAC ratio?`,
+    o:opts4(r,ratio,[a/c/K,a*m/K,ratio*2.2],v=>v.toFixed(1)+' : 1','Correct.','Not quite.'),
+    x:`LTV = ${fmt(a)} × ${m} ÷ ${c} = ${fmt(L)}. ${fmt(L)} ÷ ${fmt(K)} = ${ratio.toFixed(1)} : 1. ${ratio>=3?'That is healthy (3:1 or better).':'Below 3:1, so acquisition is too expensive or churn too high.'}`}}
+ ],
+ risk:[
+  r=>{let o,ev;while(!o){const S0=between(r,20,60,5)*1000,p=pick(r,[.2,.25,.3,.4,.5,.6]),Y=Math.round(S0/p*(0.8+r()*.8)/1000)*1000,q=pick(r,[.05,.08,.1,.15]),Z=Math.round(S0/q*(0.6+r()*1.2)/1000)*1000;
+    ev=[S0,p*Y,q*Z];const srt=ev.slice().sort((a,b)=>b-a);if((srt[0]-srt[1])/srt[0]>.08){o=[[`Safe deal: a guaranteed ${fmt(S0)}`,ev[0]],[`Partnership: ${p*100}% chance of ${fmt(Y)}, otherwise nothing`,ev[1]],[`Moonshot: ${(q*100).toFixed(0)}% chance of ${fmt(Z)}, otherwise nothing`,ev[2]]];break}}
+   const mx=Math.max(...ev),mn=Math.min(...ev);
+   return{s:'risk',t:'Expected value',c:'ev',q:'You can only pursue one of these opportunities this quarter, and losing any of them will not sink the company. Which has the highest expected value?',
+    o:shuffle(r,o.map(([l,v])=>[l,v===mx?3:v===mn?0:1,'Expected value: '+fmt(v)])),
+    x:'Multiply each payoff by its probability. Because none of these can ruin you, the highest expected value is the rational pick.'}},
+  r=>{const steps=shuffle(r,['the app passes store review','the influencer posts on time','the payment provider approves you','the factory ships on schedule','the press embargo holds','the new hire starts on time','the cloud migration finishes']).slice(0,between(r,3,4));
+   const ps=steps.map(()=>pick(r,[.7,.75,.8,.85,.9,.95]));const prod=ps.reduce((a,b)=>a*b,1);const avg=ps.reduce((a,b)=>a+b,0)/ps.length;
+   return{s:'risk',t:'Everything must go right',c:'compound',q:`Your launch only works if all of these happen: ${steps.map((s,i)=>s+' ('+Math.round(ps[i]*100)+'%)').join(', ')}. They are independent. What is the chance that all of them go right?`,
+    o:opts4(r,prod*100,[avg*100,Math.min(...ps)*100,Math.max(...ps)*100],v=>Math.round(v)+'%','Correct.','Not quite. Each step must succeed, so the chances multiply.'),
+    x:`${ps.map(p=>Math.round(p*100)+'%').join(' × ')} = ${Math.round(prod*100)}%. Long chains of "likely" steps are less likely than they feel.`}}
+ ],
+ neg:[
+  r=>{const it=pick(r,[['your used delivery van','a local florist'],['a small online store you built','an investor'],['a software licence','a mid-size company'],['your café\'s espresso machine','a new café'],['a domain name','a startup']]);
+   const Sm=between(r,20,90,5)*1000,ok=r()<.7,B=Math.round(Sm*(ok?1.1+r()*.3:.75+r()*.15)/1000)*1000;
+   const hi=Math.round(B*1.08/1000)*1000,mid=Math.round((Sm+B)/2/1000)*1000;
+   const o=ok?[[`Open at ${fmt(hi)} and explain why it is worth it`,3,'An ambitious but credible anchor, just above their likely maximum.'],[`Open at ${fmt(mid)}`,1,'You started at the middle, so you will probably end below it.'],[`Open at ${fmt(Sm)}, your minimum`,0,'You have no room left to move.'],['There is no deal possible here',0,'Their maximum is above your minimum, so there is room to agree.']]
+    :[[`No overlap. Change the terms (payment plan, extras) or walk away`,3,'Their maximum is below your minimum. Change the shape of the deal or walk away.'],[`Open at ${fmt(hi+10000)} to anchor high`,1,'Anchoring won\'t create an overlap that isn\'t there.'],[`Accept ${fmt(B)}, their maximum`,0,'That is below your own walk-away price.'],[`Meet in the middle at ${fmt(mid)}`,0,'Their budget can\'t reach it, and it is still below your minimum.']];
+   return{s:'neg',t:'Find the ZOPA',c:'zopa',q:`You are selling ${it[0]} to ${it[1]}. You won't accept less than ${fmt(Sm)}. From your research, their maximum budget is about ${fmt(B)}. What should you do?`,
+    o:shuffle(r,o),x:ok?`Zone of possible agreement: ${fmt(Sm)}–${fmt(B)}. Opening slightly above it leaves room to concede and still land high.`:`Your minimum ${fmt(Sm)} is above their maximum ${fmt(B)}, so there is no zone of agreement on price alone.`}}
+ ]
+};
+
+function scenarioItem(r,sc){
+ const [id,s,t,q,c,o]=sc;return{id,s,t,q,c,o:shuffle(r,o)}}
+function makeItem(r,s,avoid){
+ const pool=SC.filter(x=>x[1]===s&&!avoid.includes(x[0]));
+ if(DR[s]&&(r()<.45||!pool.length))return Object.assign(pick(r,DR[s])(r),{id:'d-'+s,drill:1});
+ const all=pool.length?pool:SC.filter(x=>x[1]===s);
+ return scenarioItem(r,pick(r,all))}
+function buildDaily(k){
+ const r=rngFrom('fg'+k);const focus=SKS[dayNum(k)%SKS.length];
+ const others=shuffle(r,SKS.filter(s=>s!==focus)).slice(0,3);
+ const slots=[focus,focus,...others];const items=[];const used=[...S.seen.slice(-24)];
+ for(const s of slots){const it=makeItem(r,s,used);used.push(it.id);items.push(it)}
+ if(!items.some(i=>i.drill)){items[4]=Object.assign(pick(r,DR[pick(r,['fin','risk','neg'])])(r),{drill:1});items[4].id='d-'+items[4].s}
+ return{date:k,focus,items:shuffle(r,items),i:0,res:[],extra:0}}
+
+function ensureDaily(){const k=todayKey();if(!S.daily||S.daily.date!==k){S.daily=buildDaily(k);save()}return S.daily}
+
+// ---------- recording ----------
+function record(item,score,conf){
+ const best=score===3;let xp=score*10+(best&&conf===95?5:0);
+ const d=S.daily;if(d&&d.date===todayKey()&&d.i>=d.items.length)xp=Math.round(xp/2);
+ S.xp+=xp;const sk=S.sk[item.s];sk.xp+=xp;sk.h.push(score);if(sk.h.length>20)sk.h.shift();
+ S.conf[conf][0]++;if(best){S.conf[conf][1]++;S.perfect++}
+ S.total++;S.con[item.c]=1;if(!item.drill){S.seen.push(item.id);if(S.seen.length>60)S.seen.shift()}
+ const k=todayKey();const dd=S.days[k]||(S.days[k]={xp:0,n:0,best:0});dd.xp+=xp;dd.n++;if(best)dd.best++;
+ save();return xp}
+function finishDaily(){
+ const k=todayKey();if(S.lastDone===k)return;
+ const y=new Date();y.setDate(y.getDate()-1);
+ S.streak=S.lastDone===todayKey(y)?S.streak+1:1;S.bestStreak=Math.max(S.bestStreak,S.streak);S.lastDone=k;
+ S.xp+=25;S.days[k].xp+=25;save()}
+function liveStreak(){const y=new Date();y.setDate(y.getDate()-1);return(S.lastDone===todayKey()||S.lastDone===todayKey(y))?S.streak:0}
+
+// ---------- header ----------
+function head(){const l=lvl(S.xp);$('#hLevel').textContent=`Level ${l} · ${title(l)}`;$('#hStreak').textContent=`Streak ${liveStreak()} day${liveStreak()===1?'':'s'}`}
+
+// ---------- TODAY ----------
+let ui={pick:null,conf:null,done:false,gained:0,extraItem:null,last:null};
+function station(it,idx,d){const cls=idx<d.res.length?'done':idx===d.i?'cur':'';
+ return`<div class="st ${it.s} ${cls}" style="--c:var(--${it.s})"><i>${idx<d.res.length?d.res[idx]:idx+1}</i>${SK[it.s].split(' ')[0]}</div>`}
+function vToday(){
+ const d=ensureDaily();const finished=d.i>=d.items.length;
+ const item=finished?(ui.done&&ui.last?ui.last:ui.extraItem):d.items[d.i];const isX=!!item&&item===ui.extraItem;
+ const pct=Math.min(d.res.length,d.items.length-1)/(d.items.length-1)*100;
+ let h=`<div class="hero"><div><h2>${finished?'Daily line complete':'Today\'s line'}</h2><p>Focus of the day: <b style="color:var(--${d.focus==='neg'?'ink':d.focus})">${SK[d.focus]}</b> · 5 stations · best answer = 30 XP, +5 if you were 95% sure</p></div></div>
+ <div class="metro"><div class="fill" style="width:calc(${pct}% - ${pct/100*24}px)"></div>${d.items.map((it,i)=>station(it,i,d)).join('')}</div>`;
+ if(finished&&!item){
+  const xp=(S.days[todayKey()]||{}).xp||0,b=(S.days[todayKey()]||{}).best||0;
+  h+=`<div class="card"><h2 style="font-size:30px;font-weight:800">Nice work. ${xp} XP today.</h2>
+   <p>You found the best answer ${b} time${b===1?'':'s'} today. Your streak is <b>${liveStreak()} day${liveStreak()===1?'':'s'}</b>. A new line opens tomorrow with different scenarios and fresh numbers.</p>
+   <div class="row"><button class="btn" id="more">Keep training (half XP)</button><a class="btn alt" href="#run" style="text-decoration:none">Play a startup run</a><a class="btn alt" href="#stats" style="text-decoration:none">See my stats</a></div></div>`;
+  app.innerHTML=h;$('#more').onclick=()=>{const r=Math.random;ui.extraItem=makeItem(r,pick(r,SKS),S.seen.slice(-24));resetUi();vToday()};return}
+ h+=qCard(item,isX);
+ app.innerHTML=h;bindQ(item,isX);
+}
+function resetUi(){ui.pick=null;ui.conf=null;ui.done=false;ui.gained=0;ui.last=null}
+function qCard(it,extra){
+ const done=ui.done;const C=CON[it.c];
+ return`<div class="card q" style="--c:var(--${it.s})"><span class="tag ${it.s}">${SK[it.s]}${it.drill?' · drill':''}${extra?' · extra':''}</span>
+ <h2>${it.t}</h2><p>${it.q}</p>
+ <div class="opts">${it.o.map((o,i)=>{const cl=done?(o[1]===3?'best':i===ui.pick?'bad':''):(i===ui.pick?'pick':'');
+  return`<button class="opt ${cl}" data-i="${i}" ${done?'disabled':''}>${o[0]}${done&&(i===ui.pick||o[1]===3)?`<small>${i===ui.pick?(o[1]===3?'Your pick · best answer. ':'Your pick. '):'Best answer. '}${o[2]}</small>`:''}</button>`}).join('')}</div>
+ ${!done&&ui.pick!==null?`<div class="conf"><b>How sure are you?</b><div class="row">${[50,75,95].map(c=>`<button class="btn sm ${ui.conf===c?'':'alt'}" data-c="${c}">${c===50?'Guessing (50%)':c===75?'Fairly sure (75%)':'Certain (95%)'}</button>`).join('')}</div></div>`:''}
+ ${done?`<div class="lesson" style="--c:var(--${it.s})"><h3>${C[1]}</h3><p>${it.x?it.x+' ':''}${C[2]}</p></div>
+  <div class="row" style="margin-top:16px;justify-content:space-between"><span class="xp">+${ui.gained} XP</span><button class="btn" id="next">${extra?'Another one':S.daily.i>=S.daily.items.length?'Finish the line':'Next station'}</button></div>`:''}
+ </div>`}
+function bindQ(it,extra){
+ app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(ui.done)return;ui.pick=+b.dataset.i;rerender(it,extra)});
+ app.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{ui.conf=+b.dataset.c;const sc=it.o[ui.pick][1];ui.gained=record(it,sc,ui.conf);ui.done=true;
+  if(!extra){ui.last=it;S.daily.res.push(sc===3?'✓':sc>=2?'~':'✗');S.daily.i++;save()}head();rerender(it,extra)});
+ const n=$('#next');if(n)n.onclick=()=>{
+  if(extra){const r=Math.random;ui.extraItem=makeItem(r,pick(r,SKS),S.seen.slice(-24))}
+  else if(S.daily.i>=S.daily.items.length){finishDaily();ui.extraItem=null;head()}
+  resetUi();vToday();window.scrollTo({top:0})};
+}
+function rerender(it,extra){vToday()}
+
+// ---------- STARTUP RUN ----------
+// effect keys: c cash(k) m mrr(k) b burn(k) mo morale r reputation; risky: p chance, w win, f fail
+const EV=[
+['A big client wants custom features','Your largest prospect will sign if you build three custom features for them.',[
+ {l:'Build them',s:'dec',e:{m:4,mo:-8},t:'They sign. The team grumbles about the detour.'},
+ {l:'Charge a premium for the custom work',s:'neg',p:.55,w:{m:6,c:10},f:{r:-3},wt:'They pay the premium and sign.',ft:'They balk at the price and walk.'},
+ {l:'Politely decline and stay focused',s:'dec',e:{mo:4},t:'The roadmap stays clean. The team appreciates the focus.'}]],
+['An investor makes an offer','An angel offers $300k for 25% of the company.',[
+ {l:'Accept',s:'fin',e:{c:300,mo:5},t:'Cash in the bank. Runway extended.'},
+ {l:'Counter at 15%',s:'neg',p:.6,w:{c:300,r:3},f:{},wt:'They agree to 15%. Great deal.',ft:'They pass. No money this time.'},
+ {l:'Decline and stay lean',s:'risk',e:{mo:2},t:'You keep full ownership and a tight budget.'}]],
+['A hot take could go viral','Your marketer has a controversial post that could explode, for better or worse.',[
+ {l:'Post it',s:'risk',p:.4,w:{r:14,m:3},f:{r:-14},wt:'It goes viral in a good way. Sign-ups jump.',ft:'Backlash. Some customers are unhappy.'},
+ {l:'Rewrite it to be helpful, not edgy',s:'mkt',e:{r:4,m:1},t:'Steady engagement and a little goodwill.'},
+ {l:'Skip it',s:'risk',e:{},t:'Nothing happens.'}]],
+['Your lead engineer gets an offer','A big tech company offers your best engineer 40% more money.',[
+ {l:'Match the salary',s:'fin',e:{b:3,mo:3},t:'They stay. Burn goes up.'},
+ {l:'Offer more equity and a bigger role',s:'lead',p:.7,w:{mo:8},f:{mo:-10,b:-6,m:-1},wt:'They stay, energised by the new role.',ft:'They leave anyway. The team is shaken.'},
+ {l:'Wish them well',s:'lead',e:{mo:-12,b:-6,m:-1},t:'They leave. Shipping slows.'}]],
+['12-hour outage','Your servers were down for 12 hours. Customers are angry.',[
+ {l:'Publish an honest post-mortem and give credits',s:'lead',e:{c:-5,r:6},t:'Customers respect the honesty.'},
+ {l:'Fix it quietly',s:'lead',e:{r:-10},t:'Rumours fill the silence.'},
+ {l:'Blame the hosting provider publicly',s:'lead',e:{r:-5},t:'Customers don\'t care whose fault it was.'}]],
+['Competitor slashes prices','Your main competitor drops prices by 30%.',[
+ {l:'Match their price',s:'mkt',e:{m:-2},t:'You keep customers but lose margin.'},
+ {l:'Double down on quality and support',s:'mkt',e:{b:2,r:6},t:'Loyal customers notice and stay.'},
+ {l:'Ignore it',s:'mkt',e:{m:-1},t:'You lose a few price-sensitive customers.'}]],
+['Team burnout','People are exhausted after a long sprint.',[
+ {l:'Give everyone a week off',s:'lead',e:{m:-1,mo:20},t:'The team comes back refreshed.'},
+ {l:'Push through to the deadline',s:'lead',e:{mo:-15,m:2},t:'You ship, but at a cost.'},
+ {l:'Hire a contractor to share the load',s:'fin',e:{b:5,mo:10},t:'Pressure eases. Burn goes up.'}]],
+['Conference booth','A booth at the big industry conference costs $20k.',[
+ {l:'Book it',s:'risk',p:.5,w:{c:-20,m:5,r:5},f:{c:-20},wt:'Great leads! Several sign.',ft:'Quiet booth. Few leads.'},
+ {l:'Go as visitors and set up meetings in advance',s:'mkt',e:{c:-3,m:2},t:'Cheap and effective. A couple of deals start.'},
+ {l:'Skip it',s:'fin',e:{},t:'Nothing changes.'}]],
+['The bank offers a loan','A bank offers $100k at 12% interest.',[
+ {l:'Take it',s:'fin',e:{c:100,b:2},t:'More runway, with an extra monthly repayment.'},
+ {l:'Decline',s:'fin',e:{},t:'No debt, no extra runway.'}]],
+['Platform partnership','A large platform offers to feature you if you share 30% of the revenue it brings.',[
+ {l:'Accept',s:'neg',e:{m:4,r:4},t:'New customers flow in.'},
+ {l:'Negotiate down to 20%',s:'neg',p:.5,w:{m:6,r:4},f:{},wt:'They agree. Better economics.',ft:'They move on to another partner.'},
+ {l:'Decline',s:'dec',e:{},t:'You stay independent.'}]],
+['Raise prices?','Customers rarely mention price. Should you raise it by 20%?',[
+ {l:'Raise it for new customers only',s:'fin',e:{m:2},t:'New sign-ups barely notice. Revenue up.'},
+ {l:'Raise it for everyone',s:'fin',p:.65,w:{m:4},f:{m:-2,r:-6},wt:'Revenue jumps with little churn.',ft:'A wave of cancellations and angry reviews.'},
+ {l:'Keep it as is',s:'fin',e:{},t:'Nothing changes.'}]],
+['Hire a salesperson?','A strong salesperson is available, for $7k a month.',[
+ {l:'Hire them',s:'risk',p:.6,w:{b:7,m:7},f:{b:7,m:1},wt:'They close deals fast.',ft:'Slow ramp-up. Few deals so far.'},
+ {l:'Hire part-time on commission',s:'neg',e:{b:2,m:3},t:'Low risk, modest results.'},
+ {l:'Keep selling yourself',s:'dec',e:{mo:-3},t:'You stay stretched thin.'}]],
+['A data bug','You discover a bug that exposed some customers\' email addresses.',[
+ {l:'Tell affected customers right away',s:'lead',e:{r:-4,mo:2},t:'Some worry, but most appreciate the honesty.'},
+ {l:'Fix it and say nothing',s:'risk',p:.5,w:{},f:{r:-30,m:-3},wt:'Nobody found out. This time.',ft:'A journalist finds it. Trust collapses.'}]],
+['Add an AI feature?','The market is buzzing about AI. Building a feature would take 2 months.',[
+ {l:'Build it',s:'risk',p:.5,w:{b:3,m:7,r:5},f:{b:3,mo:-5},wt:'Customers love it. Upgrades rise.',ft:'Nobody uses it much. Time lost.'},
+ {l:'Interview 10 customers first',s:'dec',e:{m:1,r:2},t:'You learn what they really need and ship a small version.'},
+ {l:'Skip the hype',s:'dec',e:{},t:'You stay on your roadmap.'}]],
+['Co-founder conflict','You and your co-founder disagree loudly about strategy. The team can hear it.',[
+ {l:'Bring in a coach and agree on who decides what',s:'lead',e:{c:-3,mo:12},t:'Clear roles. The tension fades.'},
+ {l:'Avoid each other and hope it passes',s:'lead',e:{mo:-15},t:'The tension spreads to the team.'}]],
+['A press interview','A big publication wants an interview, which costs you a week of sales calls.',[
+ {l:'Do it',s:'mkt',e:{r:8,m:-1},t:'Great coverage. Brand awareness up.'},
+ {l:'Send written answers instead',s:'mkt',e:{r:4},t:'A smaller mention, and no lost time.'},
+ {l:'Decline',s:'mkt',e:{},t:'Back to sales calls.'}]],
+['Office or remote?','Your team asks for a real office. It would cost $6k a month.',[
+ {l:'Get the office',s:'fin',e:{b:6,mo:10},t:'The team loves it. Burn goes up.'},
+ {l:'Stay remote, meet up monthly',s:'lead',e:{c:-2,mo:5},t:'A cheap compromise people enjoy.'},
+ {l:'Stay fully remote',s:'fin',e:{mo:-4},t:'Savings, but some feel isolated.'}]],
+['A free tier?','Marketing suggests launching a free plan to drive growth.',[
+ {l:'Launch a limited free plan',s:'mkt',p:.6,w:{m:4,b:2,r:4},f:{b:3,m:-1},wt:'Free users convert into paying ones.',ft:'Lots of free users, few upgrades, higher server costs.'},
+ {l:'Offer a 14-day trial instead',s:'mkt',e:{m:2},t:'A steady trickle of conversions.'},
+ {l:'Stay paid-only',s:'mkt',e:{},t:'Nothing changes.'}]],
+['Supplier price rise','A key supplier raises costs by $3k a month.',[
+ {l:'Accept it',s:'neg',e:{b:3},t:'Burn goes up.'},
+ {l:'Offer an annual prepay for a discount',s:'neg',e:{c:-12,b:1},t:'They keep the old price in exchange for cash upfront.'},
+ {l:'Switch suppliers',s:'risk',p:.6,w:{b:-1},f:{b:3,r:-4},wt:'Cheaper and just as good.',ft:'Quality drops and customers notice.'}]],
+['Acquisition interest','A bigger company hints it might acquire you. Talks would take a lot of your time.',[
+ {l:'Explore it, with a strict time limit',s:'neg',e:{r:3,mo:-2},t:'You learn your market value without losing focus.'},
+ {l:'Dive in fully',s:'risk',e:{m:-2,mo:-6},t:'Months of distraction, and the talks fizzle.'},
+ {l:'Decline politely',s:'dec',e:{mo:2},t:'Back to building.'}]]
+];
+const newRun=()=>({m:0,cash:150,mrr:8,burn:22,mo:70,r:50,hist:[150],mrrH:[8],ev:shuffle(Math.random,EV.map((_,i)=>i)).slice(0,12),phase:'ev',out:null,gs:[]});
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function applyE(R,e){R.cash+=e.c||0;R.mrr=Math.max(0,R.mrr+(e.m||0));R.burn=Math.max(5,R.burn+(e.b||0));R.mo=clamp(R.mo+(e.mo||0),0,100);R.r=clamp(R.r+(e.r||0),0,100)}
+function fx(e){const p=[];const n={c:'cash',m:'MRR',b:'burn',mo:'morale',r:'reputation'};
+ for(const k in n)if(e[k])p.push(`<span class="${(k==='b'?-e[k]:e[k])>0?'up':'down'}">${n[k]} ${e[k]>0?'+':''}${k==='mo'||k==='r'?e[k]:fk(e[k])}</span>`);return p.join(' · ')||'no change'}
+function tick(R){const g=.05+(R.r-50)/400+(R.mo-50)/800;R.gs.push(g);R.mrr=R.mrr*(1+g);R.cash+=R.mrr-R.burn;R.mo=clamp(R.mo+(R.mo<60?3:-2),0,100);
+ let note='';if(R.mo<25&&Math.random()<.45){R.burn=Math.max(5,R.burn-5);R.mrr*=.95;R.mo+=8;note='Morale was low and a teammate quit.'}
+ R.m++;R.hist.push(R.cash);R.mrrH.push(R.mrr);return{g,note}}
+function valuation(R){const avg=R.gs.reduce((a,b)=>a+b,0)/Math.max(1,R.gs.length);return R.mrr*12*clamp(2+R.r/20+R.mo/50+avg*40,1,15)}
+function grade(R){if(R.cash<0)return['Out of cash','The company ran out of money in month '+R.m+'. Watch runway and avoid bets that can sink you.'];
+ const v=valuation(R)/1000;return v<1?['Lifestyle business','You survived. Growth was modest; look for higher-leverage choices.']:v<3?['Promising startup','Solid run. Investors would take a meeting.']:v<8?['Rising star','Strong growth and a healthy team. Impressive.']:['Unicorn track','Exceptional. Fast growth, strong reputation, happy team.']}
+function cashChart(R){const w=Math.max(260,(app.clientWidth||600)-44),h=110,p=6;const all=R.hist.concat([0]);const mx=Math.max(...all),mn=Math.min(...all);
+ const X=i=>p+i*(w-2*p)/12,Y=v=>h-p-(v-mn)/(mx-mn||1)*(h-2*p);
+ return`<svg width="100%" viewBox="0 0 ${w} ${h}" role="img" aria-label="Cash over time"><line x1="${p}" x2="${w-p}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--risk)" stroke-dasharray="4 4"/>
+ <polyline fill="none" stroke="var(--fin)" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" points="${R.hist.map((v,i)=>X(i)+','+Y(v)).join(' ')}"/>
+ ${R.hist.map((v,i)=>`<circle cx="${X(i)}" cy="${Y(v)}" r="5" fill="var(--bg)" stroke="var(--fin)" stroke-width="3"/>`).join('')}
+ <text x="${w-p}" y="${Y(0)-6}" text-anchor="end" font-size="12">zero cash</text></svg>`}
+function vRun(){
+ const R=S.run;
+ if(!R){const best=S.runs.length?Math.max(...S.runs.map(x=>x.v)):0;
+  app.innerHTML=`<div class="hero"><div><h2>Startup run</h2><p>12 months. $150k in the bank, $8k monthly revenue, $22k monthly burn. Each month brings one decision.</p></div></div>
+  <div class="card"><p>Your choices move <b>cash</b>, <b>MRR</b> (monthly recurring revenue), <b>burn</b>, <b>team morale</b> and <b>reputation</b>. Reputation and morale speed up growth. Run out of cash and it is over. At month 12 the company is valued on revenue, growth, reputation and morale.</p>
+  <p class="note">${S.runs.length?`Runs played: ${S.runs.length} · best valuation ${fk(best)}`:'Every run draws different events, so no two are the same.'}</p>
+  <button class="btn" id="go">Start a new company</button></div>`;
+  $('#go').onclick=()=>{S.run=newRun();save();vRun()};return}
+ const over=R.phase==='ev'&&(R.cash<0||R.m>=12);
+ const met=[['Month',`${Math.min(R.phase==='out'||over?R.m:R.m+1,12)} / 12`],['Cash',fk(R.cash)],['MRR',fk(R.mrr)],['Burn',fk(R.burn)+'/mo'],['Runway',R.burn>R.mrr?((R.cash/(R.burn-R.mrr)).toFixed(1)+' mo'):'profitable'],['Morale',Math.round(R.mo)],['Reputation',Math.round(R.r)]];
+ let h=`<div class="metrics">${met.map(([k,v])=>`<div class="tile"><div class="k">${k}</div><div class="v">${v}</div></div>`).join('')}</div>
+  <div class="card" style="padding:14px 16px"><div class="k note">Cash by month</div>${cashChart(R)}</div>`;
+ if(over){const [g,txt]=grade(R);const v=R.cash<0?0:valuation(R);
+  if(!R.saved){R.saved=1;const xp=R.cash<0?10:Math.min(150,20+Math.round(v/100));S.xp+=xp;const k=todayKey();const dd=S.days[k]||(S.days[k]={xp:0,n:0,best:0});dd.xp+=xp;
+   S.runs.push({d:k,v,ok:R.cash>=0,g});R.xpg=xp;save();head()}
+  h+=`<div class="card"><span class="tag" style="--c:var(--${R.cash<0?'risk':'fin'})">${R.cash<0?'Game over':'Year complete'}</span><h2 style="font-size:34px;font-weight:800;margin:10px 0">${g}${R.cash<0?'':' · valued at '+fk(v)}</h2><p>${txt}</p><p class="xp">+${R.xpg} XP</p>
+  <div class="row"><button class="btn" id="again">Play again</button><a class="btn alt" href="#stats" style="text-decoration:none">See stats</a></div></div>`;
+  app.innerHTML=h;$('#again').onclick=()=>{S.run=newRun();save();vRun()};return}
+ const E=EV[R.ev[R.m]];
+ if(R.phase==='ev'){
+  h+=`<div class="card q"><span class="tag" style="--c:var(--dec)">Month ${R.m+1}</span><h2>${E[0]}</h2><p>${E[1]}</p>
+  <div class="opts">${E[2].map((o,i)=>`<button class="opt" data-i="${i}">${o.l}<small>${SK[o.s]}${o.p?' · risky: '+Math.round(o.p*100)+'% chance it works':''}</small></button>`).join('')}</div></div>`;
+  app.innerHTML=h;
+  app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const o=E[2][+b.dataset.i];let e,t;
+   if(o.p){const win=Math.random()<o.p;e=win?o.w:o.f;t=win?o.wt:o.ft}else{e=o.e;t=o.t}
+   applyE(R,e);const tk=tick(R);R.out={l:o.l,t,e,g:tk.g,note:tk.note};R.phase='out';save();vRun()});
+ }else{const O=R.out;
+  h+=`<div class="card"><span class="tag" style="--c:var(--ink);color:var(--bg)">Month ${R.m} result</span><h2 style="font-size:26px;font-weight:800;margin:10px 0">${O.l}</h2>
+  <p>${O.t}</p><p>${fx(O.e)}</p><p class="note">Organic growth this month: ${(O.g*100).toFixed(1)}% · revenue ${fk(R.mrr)} − burn ${fk(R.burn)}${O.note?' · '+O.note:''}</p>
+  <button class="btn" id="nx">${R.m>=12||R.cash<0?'See results':'Next month'}</button></div>`;
+  app.innerHTML=h;$('#nx').onclick=()=>{R.phase='ev';save();vRun();window.scrollTo({top:0})}}
+}
+
+// ---------- STATS ----------
+const BADGES=[
+ ['First station','Answer your first challenge',()=>S.total>=1],
+ ['Line complete','Finish a full daily line',()=>!!S.lastDone],
+ ['On a roll','3-day streak',()=>S.bestStreak>=3],
+ ['Habit formed','7-day streak',()=>S.bestStreak>=7],
+ ['Iron founder','30-day streak',()=>S.bestStreak>=30],
+ ['Fifty reps','50 challenges answered',()=>S.total>=50],
+ ['Sharp mind','25 best answers',()=>S.perfect>=25],
+ ['Well calibrated','80%+ right when certain (10+ tries)',()=>S.conf[95][0]>=10&&S.conf[95][1]/S.conf[95][0]>=.8],
+ ['Survivor','Finish a startup run with cash left',()=>S.runs.some(r=>r.ok)],
+ ['Rising star','Startup valued at $3M+',()=>S.runs.some(r=>r.v>=3000)],
+ ['Unicorn track','Startup valued at $8M+',()=>S.runs.some(r=>r.v>=8000)],
+ ['Well rounded','Every skill rated 60+',()=>SKS.every(s=>S.sk[s].h.length>=3&&rating(s)>=60)],
+ ['Scholar','Unlock half of all lessons',()=>Object.keys(S.con).length>=Object.keys(CON).length/2]
+];
+function radar(){const n=SKS.length,cx=160,cy=140,R=100;const pt=(i,v)=>{const a=-Math.PI/2+i*2*Math.PI/n;return[cx+Math.cos(a)*R*v,cy+Math.sin(a)*R*v]};
+ const rings=[.25,.5,.75,1].map(k=>`<polygon points="${SKS.map((_,i)=>pt(i,k).join(',')).join(' ')}" fill="none" stroke="var(--line)" stroke-width="1.5"/>`).join('');
+ const vals=SKS.map(s=>rating(s)/100);
+ return`<svg viewBox="0 0 320 285" width="100%" style="max-width:420px;display:block;margin:auto" role="img" aria-label="Skill radar">${rings}
+ ${SKS.map((_,i)=>{const [x,y]=pt(i,1);return`<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="var(--line)"/>`}).join('')}
+ <polygon points="${vals.map((v,i)=>pt(i,Math.max(v,.03)).join(',')).join(' ')}" fill="color-mix(in srgb,var(--dec) 25%,transparent)" stroke="var(--dec)" stroke-width="3" stroke-linejoin="round"/>
+ ${SKS.map((s,i)=>{const [x,y]=pt(i,Math.max(vals[i],.03));const [lx,ly]=pt(i,1.2);return`<circle cx="${x}" cy="${y}" r="6" fill="var(--${s})"/><text x="${lx}" y="${ly+4}" text-anchor="middle" font-size="12.5" font-weight="600">${SK[s].split(' ')[0]}</text>`}).join('')}</svg>`}
+function vStats(){
+ const l=lvl(S.xp),a=lvlXp(l),b=lvlXp(l+1);const acc=S.total?Math.round(S.perfect/S.total*100):0;
+ const days=[];for(let i=13;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const k=todayKey(d);days.push([d,(S.days[k]||{}).xp||0])}
+ const mx=Math.max(50,...days.map(d=>d[1]));
+ const cb=[[95,'Certain'],[75,'Fairly sure'],[50,'Guessing']];
+ const best=S.runs.length?Math.max(...S.runs.map(x=>x.v)):0;
+ const got=BADGES.filter(x=>x[2]()).length;
+ app.innerHTML=`<div class="hero"><div><h2>${title(l)}, level ${l}</h2><p>${S.xp.toLocaleString('en-US')} XP · ${b-S.xp} XP to level ${l+1}</p></div></div>
+ <div class="bar" style="height:14px;margin-bottom:22px"><span style="width:${(S.xp-a)/(b-a)*100}%;--c:var(--neg)"></span></div>
+ <div class="grid">
+  <div class="tile"><div class="k">Current streak</div><div class="v">${liveStreak()} day${liveStreak()===1?'':'s'}</div><div class="s">Best: ${S.bestStreak}</div></div>
+  <div class="tile"><div class="k">Challenges answered</div><div class="v">${S.total}</div><div class="s">${S.perfect} best answers</div></div>
+  <div class="tile"><div class="k">Best-answer rate</div><div class="v">${acc}%</div><div class="s">All time</div></div>
+  <div class="tile"><div class="k">Best startup run</div><div class="v">${S.runs.length?fk(best):'–'}</div><div class="s">${S.runs.length} run${S.runs.length===1?'':'s'} · ${S.runs.filter(r=>r.ok).length} survived</div></div>
+ </div>
+ <div class="two">
+  <div><h3 class="sec">Skill radar</h3><div class="card">${radar()}<p class="note" style="text-align:center;margin:6px 0 0">Rating = quality of your last 20 answers in each skill.</p></div></div>
+  <div><h3 class="sec">Skills</h3><div class="card">${SKS.map(s=>{const r=rating(s);return`<div class="sk"><b>${SK[s]}</b><div class="bar"><span style="width:${r}%;--c:var(--${s})"></span></div><span>${S.sk[s].h.length?r:'–'} <span class="note">L${lvl(S.sk[s].xp*6)}</span></span></div>`}).join('')}
+   <p class="note" style="margin:8px 0 0">Weakest skill: <b>${SK[SKS.slice().sort((x,y)=>rating(x)-rating(y))[0]]}</b>. Use extra training after your daily line to work on it.</p></div></div>
+ </div>
+ <div class="two">
+  <div><h3 class="sec">Last 14 days</h3><div class="card"><div class="days">${days.map(([d,v])=>`<div title="${v} XP"><span style="height:${v/mx*100}%;${todayKey(d)===todayKey()?'background:var(--neg)':''}"></span>${d.getDate()}</div>`).join('')}</div><p class="note" style="margin:8px 0 0">XP earned each day. Today is in amber.</p></div></div>
+  <div><h3 class="sec">Confidence calibration</h3><div class="card">${cb.map(([c,n])=>{const [t,r]=S.conf[c];const p=t?Math.round(r/t*100):0;
+   return`<div class="sk"><b>${n} (${c}%)</b><div class="bar"><span style="width:${p}%;--c:${t&&Math.abs(p-c)<=12?'var(--fin)':'var(--risk)'}"></span></div><span>${t?p+'%':'–'} <span class="note">n=${t}</span></span></div>`}).join('')}
+   <p class="note" style="margin:8px 0 0">Good founders know how much they know. When you say 95% sure, you should be right about 95% of the time. Green means you are within 12 points.</p></div></div>
+ </div>
+ <h3 class="sec">Badges · ${got} of ${BADGES.length}</h3>
+ <div class="badges">${BADGES.map(([n,d,f])=>`<div class="bdg ${f()?'got':''}"><b>${n}</b>${d}</div>`).join('')}</div>
+ ${S.runs.length?`<h3 class="sec">Recent startup runs</h3><div class="card">${S.runs.slice(-6).reverse().map(r=>`<div class="sk"><b>${r.d}</b><div class="bar"><span style="width:${Math.min(100,r.v/best*100)}%;--c:var(--${r.ok?'fin':'risk'})"></span></div><span>${r.ok?fk(r.v):'bust'}</span></div>`).join('')}</div>`:''}
+ <p style="margin-top:34px"><button class="btn alt sm" id="reset">Reset all progress</button></p>`;
+ $('#reset').onclick=()=>{$('#modal').innerHTML=`<div class="modal"><div class="card"><h3 style="font-size:22px">Reset everything?</h3><p>This deletes your XP, streaks, stats, lessons and runs. It can't be undone.</p><div class="row"><button class="btn" id="yes" style="background:var(--risk);color:#fff">Reset</button><button class="btn alt" id="no">Cancel</button></div></div></div>`;
+  $('#no').onclick=()=>$('#modal').innerHTML='';$('#yes').onclick=()=>{S=blank();save();$('#modal').innerHTML='';head();vStats()}};
+}
+
+// ---------- LESSONS ----------
+function vLessons(){const keys=Object.keys(CON);const n=keys.filter(k=>S.con[k]).length;
+ app.innerHTML=`<div class="hero"><div><h2>Lessons · ${n} of ${keys.length}</h2><p>Each principle unlocks the first time you meet it in a challenge.</p></div></div>
+ ${SKS.map(s=>`<h3 class="sec" style="color:var(--${s==='neg'?'ink':s})">${SK[s]}</h3><div class="lessons">${keys.filter(k=>CON[k][0]===s).map(k=>S.con[k]?`<div class="lesson" style="--c:var(--${s})"><h3>${CON[k][1]}</h3><p>${CON[k][2]}</p></div>`:`<div class="lesson lock" style="--c:var(--line)"><h3>${CON[k][1]}</h3><p>Locked. Meet it in a challenge to unlock.</p></div>`).join('')}</div>`).join('')}`}
+
+// ---------- routing ----------
+const V={today:vToday,run:vRun,stats:vStats,lessons:vLessons};
+function route(){const v=V[location.hash.slice(1)]?location.hash.slice(1):'today';
+ document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));head();V[v]()}
+addEventListener('hashchange',()=>{if(ui.done)ui.extraItem=null;resetUi();route()});
+route();
+}
+</script>
+</body>
+</html>
