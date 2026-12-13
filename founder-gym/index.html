@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Founder Gym</title>
-<meta name="claude:search" content="Founder Gym is a daily training game for entrepreneur skills: decision making, risk taking, finance, negotiation, leadership, marketing, sales and customer discovery. Each day brings fresh business scenarios and number drills; mistakes come back for review a few days later. A coach powered by Claude writes new challenges and plays buyers, suppliers, investors and teammates in practice conversations with scored feedback. There is also a 12-month startup simulation, and a stats page with levels, streaks, a skill radar and badges, styled like a metro map.">
+<meta name="claude:search" content="Founder Gym is a daily training game for entrepreneur skills: decision making, risk taking, finance, negotiation, leadership, marketing, sales and customer discovery. Each day brings fresh business scenarios and number drills; mistakes come back for review a few days later. An Academy teaches economic and business theory in short lessons with interactive charts and quizzes, plus a searchable glossary of business terms. A coach powered by Claude writes new challenges and plays buyers, suppliers, investors and teammates in practice conversations with scored feedback. There is also a 12-month startup simulation, and a stats page with levels, streaks, a skill radar and badges, styled like a metro map.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -108,6 +108,27 @@ label{display:block;font-weight:600;margin-bottom:6px}
 .err{color:var(--risk);font-weight:600}
 .fb ul{margin:6px 0 14px;padding-left:20px}
 .revc{border-left:8px solid var(--neg);display:flex;gap:14px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 8px}
+.seg button{border:2px solid var(--line);background:var(--bg);border-radius:99px;padding:9px 18px;min-height:44px;font-weight:700}
+.seg button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.mods{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr))}
+.mc{text-align:left;background:var(--card);border:0;border-top:6px solid var(--c);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:6px}
+.mc:hover{background:color-mix(in srgb,var(--c) 8%,var(--card))}
+.mc b{font-size:18px;line-height:1.2}.mc span{font-size:14px;color:var(--mute);flex:1}.mc em{font-style:normal;font-size:13px;font-weight:700}
+.mod h2{font-size:clamp(28px,4.5vw,40px);font-weight:800;margin:12px 0 8px}
+.mod p{max-width:70ch;font-size:17px}.mod .lead{font-size:20px;font-weight:600}
+dl.terms{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));margin:0}
+dl.terms div{background:var(--bg);border-radius:10px;padding:10px 12px}
+dt{font-weight:800}dd{margin:2px 0 0;font-size:14px;color:var(--mute)}
+.wg{background:var(--bg);border-radius:14px;padding:16px 18px;margin:18px 0;border:2px solid var(--line)}
+.wg h3{font-size:19px;margin-bottom:10px}.wg label{font-weight:600;font-size:15px}
+input[type=range]{display:block;width:100%;accent-color:var(--c,var(--ink));min-height:32px}
+input[type=number]{display:block;width:100%;font:inherit;font-size:16px;padding:10px;margin-top:4px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+.wgrid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}
+.gl{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+.gi{background:var(--card);border-radius:12px;padding:12px 14px;border-left:6px solid var(--c)}
+.gi b{font-size:17px}.gi p{margin:4px 0 2px;font-size:15px}
+.mq{margin-top:18px}.mq p{margin:0 0 8px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -120,13 +141,14 @@ label{display:block;font-weight:600;margin-bottom:6px}
 <nav><div class="wrap">
   <a href="#today" data-v="today">Today's training</a>
   <a href="#coach" data-v="coach">Coach</a>
+  <a href="#learn" data-v="learn">Academy</a>
   <a href="#run" data-v="run">Startup run</a>
   <a href="#stats" data-v="stats">Stats</a>
   <a href="#lessons" data-v="lessons">Lessons</a>
 </div></nav>
 <main class="wrap" id="app"><p>Loading…</p></main>
 <div id="modal"></div>
-
+<script src="academy.js"></script>
 <script>
 {
 const SK={dec:'Decision making',risk:'Risk taking',fin:'Finance',neg:'Negotiation',lead:'Leadership',mkt:'Marketing',sal:'Sales',cus:'Customer discovery'};
@@ -408,7 +430,7 @@ function shuffle(r,a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.flo
 const KEY='founderGym.v1';
 const blank=()=>({xp:0,sk:Object.fromEntries(SKS.map(s=>[s,{xp:0,h:[]}])),days:{},daily:null,streak:0,bestStreak:0,lastDone:null,
  conf:{50:[0,0],75:[0,0],95:[0,0]},seen:[],con:{},runs:[],run:null,total:0,perfect:0,
- rev:[],revDone:0,ai:[],aiT:[],aiN:0,rp:[],profile:''});
+ rev:[],revDone:0,ai:[],aiT:[],aiN:0,rp:[],profile:'',mods:{},terms:{}});
 let S;
 try{S=Object.assign(blank(),JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){S=blank()}
 for(const s of SKS)S.sk[s]=S.sk[s]||{xp:0,h:[]};
@@ -486,6 +508,7 @@ const DR={
 function scenarioItem(r,sc){
  const [id,s,t,q,c,o]=sc;return{id,s,t,q,c,o:shuffle(r,o)}}
 function makeItem(r,s,avoid){
+ if(r()<.2){const t=termItem(r,s);if(t)return t}
  const pool=SC.filter(x=>x[1]===s&&!avoid.includes(x[0]));
  if(DR[s]&&(r()<.45||!pool.length))return Object.assign(pick(r,DR[s])(r),{id:'d-'+s,drill:1});
  const all=pool.length?pool:SC.filter(x=>x[1]===s);
@@ -495,7 +518,7 @@ function buildDaily(k){
  const others=shuffle(r,SKS.filter(s=>s!==focus)).slice(0,3);
  const slots=[focus,focus,...others];const items=[];const used=[...S.seen.slice(-24)];
  for(const s of slots){const it=makeItem(r,s,used);used.push(it.id);items.push(it)}
- if(!items.some(i=>i.drill)){items[4]=Object.assign(pick(r,DR[pick(r,['fin','risk','neg'])])(r),{drill:1});items[4].id='d-'+items[4].s}
+ if(!items.some(i=>i.drill&&!i.L)){items[4]=Object.assign(pick(r,DR[pick(r,['fin','risk','neg'])])(r),{drill:1});items[4].id='d-'+items[4].s}
  return{date:k,focus,items:shuffle(r,items),i:0,res:[],extra:0}}
 
 function ensureDaily(){const k=todayKey();if(!S.daily||S.daily.date!==k){S.daily=buildDaily(k);save()}return S.daily}
@@ -511,8 +534,8 @@ function record(item,score,conf,kind){
  if(kind==='extra')xp=Math.round(xp/2);if(kind==='review')xp=score*5;
  const dd=gainXp(item.s,xp,score);dd.n++;if(best)dd.best++;
  S.conf[conf][0]++;if(best){S.conf[conf][1]++;S.perfect++}S.total++;
- if(item.cn){addAiLesson(item.s,item.cn[1],item.cn[2]);if(kind==='ai')S.aiN++}else S.con[item.c]=1;
- if(!item.drill&&!item.cn){S.seen.push(item.id);if(S.seen.length>60)S.seen.shift()}
+ if(item.L)S.terms[item.L[0]]=1;else if(item.cn){addAiLesson(item.s,item.cn[1],item.cn[2]);if(kind==='ai')S.aiN++}else S.con[item.c]=1;
+ if(!item.drill&&!item.cn&&!item.L){S.seen.push(item.id);if(S.seen.length>60)S.seen.shift()}
  if(kind==='review'){const e=S.rev.find(x=>x.u===ui.revU);
   if(e){if(best){e.n++;if(e.n>=2){S.rev=S.rev.filter(x=>x!==e);S.revDone++}else e.due=addDays(todayKey(),5)}else{e.n=0;e.due=addDays(todayKey(),1)}}}
  else if(!best&&!S.rev.some(x=>x.it.q===item.q)){S.rev.push({u:Date.now()+'-'+Math.floor(Math.random()*1e6),it:item,due:addDays(todayKey(),2),n:0});if(S.rev.length>40)S.rev.shift()}
@@ -549,7 +572,8 @@ function vToday(){
    <p>You found the best answer ${b} time${b===1?'':'s'} today. Your streak is <b>${liveStreak()} day${liveStreak()===1?'':'s'}</b>. A new line opens tomorrow with different scenarios and fresh numbers.</p>
    <div class="row"><button class="btn" id="more">Keep training (half XP)</button><a class="btn alt" href="#coach" style="text-decoration:none">Practise with the coach</a><a class="btn alt" href="#run" style="text-decoration:none">Play a startup run</a></div></div>`;
  }else h+=qCard(item,kind);
- app.innerHTML=h;
+ h+=moreToday();
+ app.innerHTML=h;bindMore();
  if($('#rev'))$('#rev').onclick=()=>{resetUi();startReview();vToday();window.scrollTo({top:0})};
  if($('#more'))$('#more').onclick=()=>{const r=Math.random;ui.x=makeItem(r,pick(r,SKS),S.seen.slice(-24));ui.kind='extra';resetUi();vToday()};
  if(item)bindQ(item,kind);
@@ -557,8 +581,8 @@ function vToday(){
 function resetUi(){ui.pick=null;ui.conf=null;ui.done=false;ui.gained=0;ui.last=null}
 function nextLabel(kind){return kind==='review'?(dueRev().length?'Next review':'Back to training'):kind==='extra'?'Another one':kind==='ai'?'Another challenge':S.daily.i>=S.daily.items.length?'Finish the line':'Next station'}
 function qCard(it,kind){
- const done=ui.done;const C=it.cn||CON[it.c];
- return`<div class="card q" style="--c:var(--${it.s})"><span class="tag ${it.s}">${SK[it.s]}${it.drill?' · drill':''}${kind==='extra'?' · extra':kind==='review'?' · review':kind==='ai'?' · written by Claude':''}</span>
+ const done=ui.done;const C=it.L?[it.s,esc(it.L[0]),esc(it.L[1])]:it.cn||CON[it.c];
+ return`<div class="card q" style="--c:var(--${it.s})"><span class="tag ${it.s}">${SK[it.s]}${it.L?' · business term':it.drill?' · drill':''}${kind==='extra'?' · extra':kind==='review'?' · review':kind==='ai'?' · written by Claude':''}</span>
  <h2>${it.t}</h2><p>${it.q}</p>
  <div class="opts">${it.o.map((o,i)=>{const cl=done?(o[1]===3?'best':i===ui.pick?'bad':''):(i===ui.pick?'pick':'');
   return`<button class="opt ${cl}" data-i="${i}" ${done?'disabled':''}>${o[0]}${done&&(i===ui.pick||o[1]===3)?`<small>${i===ui.pick?(o[1]===3?'Your pick · best answer. ':'Your pick. '):'Best answer. '}${o[2]}</small>`:''}</button>`}).join('')}</div>
@@ -771,7 +795,7 @@ function buildInput(){
  const m=CH.msgs.map(x=>({role:x.r,content:x.t}));
  if(CH.mode==='rp')return[{role:'user',content:CH.sys+'\n\nStart the scene now with your opening line, in character.'},...m];
  m[0]={role:'user',content:`You are a sharp, encouraging entrepreneurship mentor inside a training app called Founder Gym. ${bizLine()}
-${CH.ctx?'Context, the challenge the founder just answered:\n'+CH.ctx+'\n':''}Answer in plain text (no markdown symbols), under about 160 words, with concrete examples. When useful, end with one practical thing they can try this week.
+${CH.ctx?'Context:\n'+CH.ctx+'\n':''}Answer in plain text (no markdown symbols), under about 160 words, with concrete examples. When useful, end with one practical thing they can try this week.
 
 The founder asks: ${m[0].content}`};
  return m}
@@ -859,6 +883,133 @@ function vCoach(){
 }
 function bindBiz(){const b=$('#biz');if(b)b.onchange=()=>{S.profile=b.value.trim().slice(0,200);save()}}
 
+// ---------- ACADEMY (theory lessons, glossary, term quiz) ----------
+const AC=window.FG_ACADEMY||{trk:{},mods:[],gl:[]};
+const TR=AC.trk,MODS=AC.mods,GL=AC.gl.slice().sort((a,b)=>a[0].localeCompare(b[0]));
+const GLM=Object.fromEntries(GL.map(g=>[g[0],g]));
+const trC=t=>(TR[t]||[0,0,'#0a5cff'])[2];
+const modsDone=()=>MODS.filter(m=>S.mods[m.id]>=2).length;
+function termPool(s){return GL.filter(g=>TR[g[1]]&&(TR[g[1]][1]===s||(s==='neg'&&g[1]==='sal')||(s==='cus'&&g[1]==='mkt')))}
+// a multiple-choice question about one glossary term; L keeps the raw term and definition
+function termItem(r,s,pool){pool=pool||termPool(s);if(pool.length<4)return null;
+ const g=pick(r,pool),others=shuffle(r,pool.filter(x=>x!==g)).slice(0,3),sk=s||TR[g[1]][1];
+ return r()<.5?{id:'t-'+g[0],s:sk,t:'What does it mean?',q:`What does <b>${esc(g[0])}</b> mean?`,o:shuffle(r,[[esc(g[2]),3,'Correct.'],...others.map(x=>[esc(x[2]),0,`That describes ${esc(x[0])}.`])]),c:'term',L:[g[0],g[2]],drill:1}
+  :{id:'t-'+g[0],s:sk,t:'Name the term',q:`Which term means: “${esc(g[2])}”`,o:shuffle(r,[[esc(g[0]),3,'Correct.'],...others.map(x=>[esc(x[0]),0,`${esc(x[0])}: ${esc(x[2])}`])]),c:'term',L:[g[0],g[2]],drill:1}}
+let LV={tab:'courses',mod:null,ans:[],saved:false,gq:'',gt:'',fc:null,ft:''};
+function openModule(id){LV.mod=id;LV.ans=[];LV.saved=false;LV.tab='courses';if(location.hash==='#learn')route();else location.hash='learn';window.scrollTo({top:0})}
+
+const WG={
+ sd(el){el.innerHTML=`<h3>Try it: move the curves</h3><div class="wgrid"><label>Demand shift<input type="range" id="wd" min="-30" max="30" value="0"></label><label>Supply shift<input type="range" id="ws" min="-30" max="30" value="0"></label></div>
+  <svg id="wsvg" width="100%" height="240" role="img" aria-label="Supply and demand chart"></svg><p class="xp" id="wout"></p><p class="note">Slide right for more: more buyers at every price (demand), or more sellers and cheaper inputs (supply). Faint lines show the starting position.</p>`;
+  const M=130,svg=$('#wsvg');
+  let ro;const draw=()=>{if(!svg.isConnected){ro&&ro.disconnect();return}const d=+$('#wd').value,s=+$('#ws').value,W=Math.max(260,svg.clientWidth||400),H=240,p=30;
+   const X=q=>p+q/M*(W-p-12),Y=P=>H-p-P/M*(H-p-12);
+   const line=f=>{const a=[];for(let q=0;q<=M;q++){const P=f(q);if(P>=0&&P<=M)a.push(X(q).toFixed(1)+','+Y(P).toFixed(1))}return a.join(' ')};
+   const Q=(90+d+s)/2,P=100-Q+d;svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+   svg.innerHTML=`<g stroke="currentColor" opacity=".45"><line x1="${p}" y1="${H-p}" x2="${W-8}" y2="${H-p}"/><line x1="${p}" y1="8" x2="${p}" y2="${H-p}"/></g>
+   <text x="${W-10}" y="${H-10}" text-anchor="end" font-size="12">Quantity</text><text x="${p+6}" y="18" font-size="12">Price</text>
+   <polyline points="${line(q=>100-q)}" fill="none" stroke="var(--dec)" stroke-width="2" stroke-dasharray="4 4" opacity=".35"/>
+   <polyline points="${line(q=>10+q)}" fill="none" stroke="var(--fin)" stroke-width="2" stroke-dasharray="4 4" opacity=".35"/>
+   <polyline points="${line(q=>100-q+d)}" fill="none" stroke="var(--dec)" stroke-width="4"/><polyline points="${line(q=>10+q-s)}" fill="none" stroke="var(--fin)" stroke-width="4"/>
+   <g stroke="currentColor" stroke-dasharray="3 3" opacity=".6"><line x1="${X(Q)}" y1="${Y(P)}" x2="${X(Q)}" y2="${H-p}"/><line x1="${p}" y1="${Y(P)}" x2="${X(Q)}" y2="${Y(P)}"/></g>
+   <circle cx="${X(Q)}" cy="${Y(P)}" r="7" fill="var(--neg)" stroke="var(--bg)" stroke-width="2"/>
+   <text x="${X(12)+6}" y="${Y(Math.min(M,88+d))-8}" font-size="13" font-weight="700" style="fill:var(--dec)">Demand</text>
+   <text x="${X(96)}" y="${Y(Math.min(M-6,106-s))-8}" font-size="13" font-weight="700" text-anchor="end" style="fill:var(--fin)">Supply</text>`;
+   $('#wout').textContent=`Price ${Math.round(P)} (was 55) · Quantity ${Math.round(Q)} (was 45)`};
+  el.querySelectorAll('input').forEach(i=>i.oninput=draw);ro=new ResizeObserver(draw);ro.observe(svg)},
+ el(el){el.innerHTML=`<h3>Try it: find the price that earns the most</h3><label>Price: $<span id="wpv"></span><input type="range" id="wp" min="5" max="95" value="25"></label>
+  <svg id="wsvg" width="100%" height="200" role="img" aria-label="Revenue by price"></svg><p class="xp" id="wout"></p><p class="note">In this market, buyers want 200 − 2 × price units. Revenue = price × units sold.</p>`;
+  const svg=$('#wsvg');
+  let ro;const draw=()=>{if(!svg.isConnected){ro&&ro.disconnect();return}const P=+$('#wp').value,Q=200-2*P,R=P*Q,e=2*P/Q,W=Math.max(260,svg.clientWidth||400),H=200,p=30;
+   const X=x=>p+x/100*(W-p-12),Y=v=>H-p-v/5200*(H-p-12);const pts=[];for(let x=0;x<=100;x++)pts.push(X(x).toFixed(1)+','+Y(x*(200-2*x)).toFixed(1));
+   svg.setAttribute('viewBox',`0 0 ${W} ${H}`);$('#wpv').textContent=P;
+   svg.innerHTML=`<g stroke="currentColor" opacity=".45"><line x1="${p}" y1="${H-p}" x2="${W-8}" y2="${H-p}"/><line x1="${p}" y1="8" x2="${p}" y2="${H-p}"/></g>
+   <text x="${W-10}" y="${H-10}" text-anchor="end" font-size="12">Price</text><text x="${p+6}" y="18" font-size="12">Revenue</text>
+   <polyline points="${pts.join(' ')}" fill="none" stroke="var(--mkt)" stroke-width="4"/><line x1="${X(P)}" y1="${Y(R)}" x2="${X(P)}" y2="${H-p}" stroke="currentColor" stroke-dasharray="3 3" opacity=".6"/>
+   <circle cx="${X(P)}" cy="${Y(R)}" r="7" fill="var(--neg)" stroke="var(--bg)" stroke-width="2"/>`;
+   $('#wout').textContent=`Sells ${Q} units · revenue $${R.toLocaleString('en-US')} · elasticity ${e.toFixed(2)}: ${e>1.02?'elastic, so a lower price would raise revenue':e<0.98?'inelastic, so a higher price would raise revenue':'exactly 1, so revenue is at its peak'}`};
+  $('#wp').oninput=draw;ro=new ResizeObserver(draw);ro.observe(svg)},
+ npv(el){el.innerHTML=`<h3>Try it: is this investment worth it?</h3><div class="wgrid"><label>Upfront cost ($)<input type="number" id="n0" value="10000" min="0" step="500"></label><label>Cash in per year ($)<input type="number" id="n1" value="3000" min="0" step="100"></label>
+  <label>Years<input type="number" id="n2" value="5" min="1" max="30"></label><label>Discount rate (%)<input type="number" id="n3" value="10" min="0" max="100" step="0.5"></label></div><div id="nbars" style="margin-top:12px"></div><p class="xp" id="wout"></p>`;
+  const draw=()=>{const C=Math.max(0,+$('#n0').value||0),A=Math.max(0,+$('#n1').value||0),n=clamp(Math.round(+$('#n2').value||1),1,30),r=Math.max(0,+$('#n3').value||0)/100;
+   const pv=i=>A/(1+r)**i;let sum=0;const rows=[];for(let i=1;i<=n;i++){sum+=pv(i);rows.push(i)}
+   const f=x=>{let s=0;for(let i=1;i<=n;i++)s+=A/(1+x)**i;return s-C};let irr=null;
+   if(A*n>C&&C>0){let lo=0,hi=10;for(let k=0;k<80;k++){const m=(lo+hi)/2;if(f(m)>0)lo=m;else hi=m}irr=lo}
+   $('#nbars').innerHTML=rows.slice(0,12).map(i=>`<div class="sk" style="grid-template-columns:4.5em minmax(0,1fr) 7em;margin:4px 0"><span>Year ${i}</span><div class="bar"><span style="width:${A?pv(i)/A*100:0}%;--c:var(--fin)"></span></div><span>${fmt(pv(i))}</span></div>`).join('')+(n>12?`<p class="note">…and ${n-12} more years</p>`:'');
+   const npv=sum-C;$('#wout').innerHTML=`<span class="${npv>=0?'up':'down'}">NPV ${npv>=0?'+':'−'}${fmt(Math.abs(npv))}</span> · IRR ${irr==null?'none (it never pays back)':(irr*100).toFixed(1)+'%'} · payback ${A>0&&C/A<=n?(C/A).toFixed(1)+' years':'not within '+n+' years'}`};
+  el.querySelectorAll('input').forEach(i=>i.oninput=draw);draw()}
+};
+
+function vModule(m){const C=trC(m.tr),T=TR[m.tr];const sc=S.mods[m.id];const i=MODS.indexOf(m),nx=MODS[i+1];
+ const all=LV.ans.length===m.q.length&&LV.ans.every(a=>a!=null),score=m.q.filter((q,k)=>LV.ans[k]===q[2]).length;
+ return`<p><button class="btn alt sm" id="mback">All lessons</button></p>
+ <div class="card mod" style="--c:${C}"><span class="tag" style="--c:${C}">${T[0]}</span>${sc>=2?' <span class="note">Completed</span>':''}
+ <h2>${m.t}</h2><p class="lead">${m.sum}</p>${m.b.map(p=>`<p>${p}</p>`).join('')}
+ ${m.w?'<div class="wg" id="wg" style="--c:'+C+'"></div>':''}
+ <div class="lesson" style="--c:${C}"><h3>Example</h3><p>${m.ex}</p></div>
+ <div class="lesson" style="--c:var(--neg)"><h3>What it means for you as a founder</h3><p>${m.use}</p></div>
+ <h3 style="margin:22px 0 10px;font-size:20px">Key terms</h3><dl class="terms">${m.terms.filter(t=>GLM[t]).map(t=>`<div><dt>${t}</dt><dd>${GLM[t][2]}</dd></div>`).join('')}</dl>
+ ${AIst==='ok'?'<p style="margin-top:18px"><button class="btn alt" id="mask">Ask the coach to apply this to my business</button></p>':''}</div>
+ <div class="card"><h3 style="font-size:22px">Check your understanding</h3><p class="note" style="margin-top:4px">Get 2 of 3 right to complete the lesson and learn its key terms.</p>
+ ${m.q.map((q,k)=>{const a=LV.ans[k];return`<div class="mq"><p><b>${k+1}. ${q[0]}</b></p><div class="opts">${q[1].map((o,j)=>`<button class="opt ${a==null?'':j===q[2]?'best':j===a?'bad':''}" data-q="${k}" data-j="${j}" ${a==null?'':'disabled'}>${o}${a!=null&&(j===a||j===q[2])?`<small>${j===q[2]?(j===a?'Correct. ':'Right answer. '):'Your answer. '}${j===q[2]?q[3]:''}</small>`:''}</button>`).join('')}</div></div>`}).join('')}
+ ${all?`<div class="row" style="margin-top:18px;justify-content:space-between"><span class="xp">${score} / ${m.q.length}${score>=2?' · lesson complete':' · try again to complete it'}${LV.gain?` · +${LV.gain} XP`:''}</span>
+  <span class="row"><button class="btn alt" id="mretry">Retake quiz</button>${nx?`<button class="btn" data-om="${nx.id}">Next lesson: ${nx.t}</button>`:''}</span></div>`:''}</div>`}
+function vLearn(){
+ const done=modsDone(),tl=Object.keys(S.terms).length;
+ let h=`<div class="hero"><div><h2>Academy</h2><p>${MODS.length} short lessons on economics and business theory, ${GL.length} business terms, and quizzes to make them stick.</p></div></div>`;
+ if(LV.mod){const m=MODS.find(x=>x.id===LV.mod);if(m){app.innerHTML=h+vModule(m);bindModule(m);return}LV.mod=null}
+ h+=`<div class="grid" style="margin-bottom:16px"><div class="tile"><div class="k">Lessons completed</div><div class="v">${done} / ${MODS.length}</div><div class="bar"><span style="width:${done/MODS.length*100}%;--c:var(--fin)"></span></div></div>
+  <div class="tile"><div class="k">Terms learned</div><div class="v">${tl} / ${GL.length}</div><div class="bar"><span style="width:${tl/GL.length*100}%;--c:var(--neg)"></span></div></div></div>
+  <div class="seg">${[['courses','Lessons'],['glossary','Glossary'],['quiz','Term quiz']].map(([k,n])=>`<button data-lt="${k}" class="${LV.tab===k?'on':''}">${n}</button>`).join('')}</div>`;
+ if(LV.tab==='courses'){
+  h+=Object.keys(TR).map(t=>{const ms=MODS.filter(m=>m.tr===t);if(!ms.length)return'';const d=ms.filter(m=>S.mods[m.id]>=2).length;
+   return`<h3 class="sec" style="color:${trC(t)}">${TR[t][0]} <span class="note">${d} of ${ms.length} done</span></h3><div class="mods">${ms.map(m=>`<button class="mc" style="--c:${trC(m.tr)}" data-om="${m.id}"><b>${m.t}</b><span>${m.sum}</span><em style="color:${S.mods[m.id]>=2?'var(--fin)':'var(--mute)'}">${S.mods[m.id]>=2?`Completed · ${S.mods[m.id]}/3`:S.mods[m.id]!=null?`Quiz ${S.mods[m.id]}/3, try again`:m.w?'Read · interactive · quiz':'Read · quiz'}</em></button>`).join('')}</div>`}).join('');
+ }else if(LV.tab==='glossary'){
+  h+=`<div class="card" style="padding:16px"><input type="text" id="gq" placeholder="Search ${GL.length} terms, for example: margin" value="${esc(LV.gq)}" aria-label="Search terms">
+   <div class="chips" style="margin-top:10px">${[['','All'],...Object.keys(TR).map(t=>[t,TR[t][0]])].map(([k,n])=>`<button data-gt="${k}" style="--c:${k?trC(k):'var(--blk)'};${LV.gt===k?'':'opacity:.55'};${k?'':'color:var(--bg)'}">${n}</button>`).join('')}</div></div><div class="gl" id="gll"></div>`;
+ }else{
+  const F=LV.fc;
+  if(!F)h+=`<div class="card"><h3 style="font-size:22px">Term quiz</h3><p>10 quick questions on business terms. Each right answer is +3 XP and marks the term as learned.</p>
+   <div class="chips">${[['','All topics'],...Object.keys(TR).map(t=>[t,TR[t][0]])].map(([k,n])=>`<button data-ft="${k}" style="--c:${k?trC(k):'var(--blk)'};${k?'':'color:var(--bg)'}">${n}</button>`).join('')}</div></div>`;
+  else if(F.n>=10)h+=`<div class="card"><h3 style="font-size:30px">${F.ok} / 10 correct</h3><p class="xp">+${F.ok*3} XP</p><div class="row"><button class="btn" id="fagain">Another round</button><button class="btn alt" id="fdone">Choose a topic</button></div></div>`;
+  else{const it=F.it;h+=`<div class="card q" style="--c:${trC(F.g)}"><span class="tag" style="--c:${trC(F.g)}">Term quiz · ${F.n+1} of 10 · ${F.ok} right</span><h2>${it.t}</h2><p>${it.q}</p>
+   <div class="opts">${it.o.map((o,i)=>`<button class="opt ${F.pick==null?'':o[1]===3?'best':i===F.pick?'bad':''}" data-f="${i}" ${F.pick==null?'':'disabled'}>${o[0]}${F.pick!=null&&i===F.pick&&o[1]<3?`<small>${o[2]}</small>`:''}</button>`).join('')}</div>
+   ${F.pick!=null?`<div class="lesson" style="--c:${trC(F.g)}"><h3>${esc(it.L[0])}</h3><p>${esc(it.L[1])}</p></div><div class="row" style="margin-top:14px;justify-content:flex-end"><button class="btn" id="fnext">${F.n>=9?'See result':'Next'}</button></div>`:''}</div>`}
+ }
+ app.innerHTML=h;
+ app.querySelectorAll('[data-lt]').forEach(b=>b.onclick=()=>{LV.tab=b.dataset.lt;route()});
+ app.querySelectorAll('[data-om]').forEach(b=>b.onclick=()=>openModule(b.dataset.om));
+ if(LV.tab==='glossary'){const list=()=>{const q=LV.gq.toLowerCase();const r=GL.filter(g=>(!LV.gt||g[1]===LV.gt)&&(!q||g[0].toLowerCase().includes(q)||g[2].toLowerCase().includes(q)));
+   $('#gll').innerHTML=r.length?r.map(g=>`<div class="gi" style="--c:${trC(g[1])}"><b>${esc(g[0])}</b>${S.terms[g[0]]?' <span class="note">· learned</span>':''}<p>${esc(g[2])}</p><span class="note">${TR[g[1]][0]}</span></div>`).join(''):'<p class="note">No terms match that search.</p>'};
+  list();$('#gq').oninput=e=>{LV.gq=e.target.value;list()};app.querySelectorAll('[data-gt]').forEach(b=>b.onclick=()=>{LV.gt=b.dataset.gt;route();const q=$('#gq');if(q){q.focus({preventScroll:true});q.setSelectionRange(q.value.length,q.value.length)}})}
+ const nq=()=>{const pool=LV.ft?GL.filter(g=>g[1]===LV.ft):GL;const it=termItem(Math.random,null,pool);LV.fc.it=it;LV.fc.g=GLM[it.L[0]][1];LV.fc.pick=null};
+ app.querySelectorAll('[data-ft]').forEach(b=>b.onclick=()=>{LV.ft=b.dataset.ft;LV.fc={n:0,ok:0};nq();route()});
+ app.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{const F=LV.fc;if(F.pick!=null)return;F.pick=+b.dataset.f;
+  if(F.it.o[F.pick][1]===3){F.ok++;S.terms[F.it.L[0]]=1;gainXp(F.it.s,3,null);save();head()}route()});
+ if($('#fnext'))$('#fnext').onclick=()=>{LV.fc.n++;if(LV.fc.n<10)nq();route()};
+ if($('#fagain'))$('#fagain').onclick=()=>{LV.fc={n:0,ok:0};nq();route()};
+ if($('#fdone'))$('#fdone').onclick=()=>{LV.fc=null;route()};
+}
+function bindModule(m){
+ $('#mback').onclick=()=>{LV.mod=null;route();window.scrollTo({top:0})};
+ if(m.w&&WG[m.w])WG[m.w]($('#wg'));
+ app.querySelectorAll('[data-om]').forEach(b=>b.onclick=()=>openModule(b.dataset.om));
+ app.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{const k=+b.dataset.q;if(LV.ans[k]!=null)return;LV.ans[k]=+b.dataset.j;
+  if(m.q.every((q,i)=>LV.ans[i]!=null)&&!LV.saved){LV.saved=true;const sc=m.q.filter((q,i)=>LV.ans[i]===q[2]).length;const first=!(S.mods[m.id]>=2);
+   LV.gain=sc>=2&&first?40:0;S.mods[m.id]=Math.max(S.mods[m.id]||0,sc);
+   if(sc>=2)m.terms.forEach(t=>{if(GLM[t])S.terms[t]=1});if(LV.gain)gainXp(TR[m.tr][1],LV.gain,null);save();head()}
+  const y=window.scrollY;route();window.scrollTo({top:y})});
+ if($('#mretry'))$('#mretry').onclick=()=>{LV.ans=[];LV.saved=false;LV.gain=0;route()};
+ if($('#mask'))$('#mask').onclick=()=>{CH={mode:'ask',s:TR[m.tr][1],title:'About: '+m.t,who:'Coach',ctx:`Theory lesson "${m.t}": ${m.sum} ${m.b.join(' ')} Example: ${m.ex}`,msgs:[],
+  sugg:['Explain this with an example from my business.','What are the limits or criticisms of this idea?','Give me a short exercise to apply this today.']};location.hash='coach'};
+}
+function moreToday(){const k=todayKey(),r=rngFrom('term'+k),g=pick(r,GL);if(!g)return'';const nx=MODS.find(m=>!(S.mods[m.id]>=2))||pick(r,MODS);
+ return`<h3 class="sec">More for today</h3><div class="two">
+ <div class="card" style="border-top:6px solid ${trC(g[1])}"><span class="note">Term of the day · ${TR[g[1]][0]}</span><h3 style="font-size:26px;margin:6px 0 8px">${esc(g[0])}</h3><p style="margin:0 0 12px">${esc(g[2])}</p><button class="btn alt sm" data-gl="1">Browse all ${GL.length} terms</button></div>
+ <div class="card" style="border-top:6px solid ${trC(nx.tr)}"><span class="note">Lesson to read next · ${TR[nx.tr][0]}</span><h3 style="font-size:26px;margin:6px 0 8px">${nx.t}</h3><p style="margin:0 0 12px">${nx.sum}</p><button class="btn sm" data-om="${nx.id}">Open the lesson</button></div></div>`}
+function bindMore(){app.querySelectorAll('[data-om]').forEach(b=>b.onclick=()=>openModule(b.dataset.om));
+ app.querySelectorAll('[data-gl]').forEach(b=>b.onclick=()=>{LV.mod=null;LV.tab='glossary';location.hash='learn'})}
+
 // ---------- STATS ----------
 const BADGES=[
  ['First station','Answer your first challenge',()=>S.total>=1],
@@ -876,7 +1027,10 @@ const BADGES=[
  ['Scholar','Unlock half of all lessons',()=>Object.keys(S.con).length>=Object.keys(CON).length/2],
  ['Comeback','Clear 5 mistakes in review',()=>S.revDone>=5],
  ['Coached','Answer 5 challenges written by Claude',()=>S.aiN>=5],
- ['Smooth talker','Score 80+ in a practice conversation',()=>S.rp.some(r=>r.sc>=80)]
+ ['Smooth talker','Score 80+ in a practice conversation',()=>S.rp.some(r=>r.sc>=80)],
+ ['Theory buff','Complete 5 Academy lessons',()=>modsDone()>=5],
+ ['Wordsmith','Learn 50 business terms',()=>Object.keys(S.terms).length>=50],
+ ['Professor','Complete every Academy lesson',()=>MODS.length>0&&modsDone()>=MODS.length]
 ];
 function radar(){const n=SKS.length,cx=160,cy=140,R=100;const pt=(i,v)=>{const a=-Math.PI/2+i*2*Math.PI/n;return[cx+Math.cos(a)*R*v,cy+Math.sin(a)*R*v]};
  const rings=[.25,.5,.75,1].map(k=>`<polygon points="${SKS.map((_,i)=>pt(i,k).join(',')).join(' ')}" fill="none" stroke="var(--line)" stroke-width="1.5"/>`).join('');
@@ -900,6 +1054,7 @@ function vStats(){
   <div class="tile"><div class="k">Best-answer rate</div><div class="v">${acc}%</div><div class="s">All time</div></div>
   <div class="tile"><div class="k">Mistakes to review</div><div class="v">${dueRev().length} due</div><div class="s">${S.rev.length} on the list · ${S.revDone} cleared</div></div>
   <div class="tile"><div class="k">Practice conversations</div><div class="v">${S.rp.length?Math.max(...S.rp.map(r=>r.sc))+' best':'–'}</div><div class="s">${S.rp.length} played${S.rp.length?' · average '+Math.round(S.rp.reduce((a,r)=>a+r.sc,0)/S.rp.length):''}</div></div>
+  <div class="tile"><div class="k">Academy</div><div class="v">${modsDone()} / ${MODS.length}</div><div class="s">lessons completed · ${Object.keys(S.terms).length} of ${GL.length} terms learned</div></div>
   <div class="tile"><div class="k">Best startup run</div><div class="v">${S.runs.length?fk(best):'–'}</div><div class="s">${S.runs.length} run${S.runs.length===1?'':'s'} · ${S.runs.filter(r=>r.ok).length} survived</div></div>
  </div>
  <div class="two">
@@ -927,7 +1082,7 @@ function vLessons(){const keys=Object.keys(CON);const n=keys.filter(k=>S.con[k])
  ${SKS.map(s=>`<h3 class="sec" style="color:var(--${s==='neg'?'ink':s})">${SK[s]}</h3><div class="lessons">${keys.filter(k=>CON[k][0]===s).map(k=>S.con[k]?`<div class="lesson" style="--c:var(--${s})"><h3>${CON[k][1]}</h3><p>${CON[k][2]}</p></div>`:`<div class="lesson lock" style="--c:var(--line)"><h3>${CON[k][1]}</h3><p>Locked. Meet it in a challenge to unlock.</p></div>`).join('')}</div>`).join('')}${aiL}`}
 
 // ---------- routing ----------
-const V={today:vToday,coach:vCoach,run:vRun,stats:vStats,lessons:vLessons};
+const V={today:vToday,coach:vCoach,learn:vLearn,run:vRun,stats:vStats,lessons:vLessons};
 function curView(){return V[location.hash.slice(1)]?location.hash.slice(1):'today'}
 function route(){const v=curView();
  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));head();V[v]()}
