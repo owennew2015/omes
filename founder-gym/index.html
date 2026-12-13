@@ -4,14 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Founder Gym</title>
-<meta name="claude:search" content="Founder Gym is a daily training game for entrepreneur skills: decision making, risk taking, finance, negotiation, leadership and marketing. Each day brings a fresh set of business scenarios and number drills, plus a 12-month startup simulation where your choices move cash, revenue, morale and reputation. A stats page shows levels, XP, streaks, a skill radar, confidence calibration and badges, styled like a metro map.">
+<meta name="claude:search" content="Founder Gym is a daily training game for entrepreneur skills: decision making, risk taking, finance, negotiation, leadership, marketing, sales and customer discovery. Each day brings fresh business scenarios and number drills; mistakes come back for review a few days later. A coach powered by Claude writes new challenges and plays buyers, suppliers, investors and teammates in practice conversations with scored feedback. There is also a 12-month startup simulation, and a stats page with levels, streaks, a skill radar and badges, styled like a metro map.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
 --bg:light-dark(#ffffff,#0e1116);--ink:light-dark(#111418,#eef1f5);--mute:light-dark(#5b6470,#9aa4b2);
 --line:light-dark(#e3e6ea,#262c35);--card:light-dark(#f4f6f8,#161b22);--blk:light-dark(#111418,#eef1f5);
---dec:#0a5cff;--risk:#e6261f;--fin:#00a05a;--neg:#ffb400;--lead:#8e44ad;--mkt:#e5007d}
+--dec:#0a5cff;--risk:#e6261f;--fin:#00a05a;--neg:#ffb400;--lead:#8e44ad;--mkt:#e5007d;--sal:#ff7a00;--cus:#00a3b4}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
@@ -91,6 +91,23 @@ main.wrap{padding-top:28px;padding-bottom:64px}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:grid;place-items:center;padding:16px;z-index:20}
 .modal .card{max-width:420px;margin:0;background:var(--bg)}
 svg text{fill:var(--ink);font-family:Figtree,sans-serif}
+textarea,input[type=text]{width:100%;font:inherit;font-size:16px;padding:12px 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+textarea:focus,input:focus{outline:none;border-color:var(--ink)}
+label{display:block;font-weight:600;margin-bottom:6px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chips button{border:0;border-radius:99px;padding:10px 16px;min-height:44px;font-weight:600;color:#fff;background:var(--c)}
+.chips button.neg{color:#111}
+.chips button[disabled]{opacity:.5;cursor:wait}
+.rps{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr))}
+.rp{background:var(--bg);border-radius:14px;padding:16px;border-top:6px solid var(--c);display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.rp h3{font-size:19px}.rp p{margin:0;font-size:15px;color:var(--mute);flex:1}
+.chat{display:flex;flex-direction:column;gap:10px;margin:16px 0;max-height:58vh;overflow-y:auto;padding:2px}
+.msg{max-width:86%;padding:10px 14px;border-radius:16px;white-space:pre-wrap;background:var(--bg);align-self:flex-start}
+.msg.me{align-self:flex-end;background:var(--ink);color:var(--bg)}
+.msg b{display:block;font-size:12px;opacity:.7}
+.err{color:var(--risk);font-weight:600}
+.fb ul{margin:6px 0 14px;padding-left:20px}
+.revc{border-left:8px solid var(--neg);display:flex;gap:14px;align-items:center;flex-wrap:wrap;justify-content:space-between}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -102,6 +119,7 @@ svg text{fill:var(--ink);font-family:Figtree,sans-serif}
 </div></header>
 <nav><div class="wrap">
   <a href="#today" data-v="today">Today's training</a>
+  <a href="#coach" data-v="coach">Coach</a>
   <a href="#run" data-v="run">Startup run</a>
   <a href="#stats" data-v="stats">Stats</a>
   <a href="#lessons" data-v="lessons">Lessons</a>
@@ -111,7 +129,7 @@ svg text{fill:var(--ink);font-family:Figtree,sans-serif}
 
 <script>
 {
-const SK={dec:'Decision making',risk:'Risk taking',fin:'Finance',neg:'Negotiation',lead:'Leadership',mkt:'Marketing'};
+const SK={dec:'Decision making',risk:'Risk taking',fin:'Finance',neg:'Negotiation',lead:'Leadership',mkt:'Marketing',sal:'Sales',cus:'Customer discovery'};
 const SKS=Object.keys(SK);
 
 // concept key: [skill, name, text]
@@ -152,7 +170,19 @@ position:['mkt','Positioning','One clear promise to one audience beats a long li
 unscal:['mkt','Do things that don\'t scale','Your first customers come from hand-to-hand effort, not big campaigns.'],
 bucket:['mkt','Leaky bucket','Pouring users into a product that loses them is waste. Fix retention before buying growth.'],
 pricewar:['mkt','Avoid price wars','Matching a cheaper rival trains customers to buy on price. Compete on what makes you different.'],
-proof:['mkt','Social proof','Skeptical buyers trust results from their peers more than your own claims.']
+proof:['mkt','Social proof','Skeptical buyers trust results from their peers more than your own claims.'],
+spin:['sal','Diagnose before you prescribe','Ask about the buyer\'s situation, problem and what it costs them before you pitch. People buy solutions to problems they have said out loud.'],
+objection:['sal','Objections are questions','"Too expensive" usually means "I don\'t see enough value yet" or "compared to something else". Clarify before you answer.'],
+followup:['sal','Follow up with value','Most sales need several touches. Each follow-up should bring something useful and propose a clear next step.'],
+benefits:['sal','Sell outcomes, not features','Lead with what the buyer gets (time, money, less stress). Features are the proof, not the headline.'],
+close:['sal','Always ask for the next step','A good meeting ends with a concrete commitment, or with learning what is blocking one.'],
+funnel:['sal','Work the funnel backwards','Deals needed ÷ each conversion rate = leads needed. It turns a revenue goal into daily activity.'],
+momtest:['cus','Ask about the past, not the future','People are poor at predicting what they will do and too polite to criticise your idea. Ask about specific things they did.'],
+listen:['cus','Problem before solution','In an interview, dig into the problem. The moment you pitch, learning stops and politeness starts.'],
+segment:['cus','Start with a narrow segment','"Everyone" can\'t be found, reached or satisfied. A specific group shares specific problems you can solve.'],
+smoke:['cus','Smoke test','Before building, offer the product with a price and measure real sign-ups or pre-orders.'],
+pattern:['cus','Follow the urgent few','Your best early customers have a painful problem and already spend money or time on workarounds.'],
+qcheck:['cus','Good interview questions','Ask open questions about real past events and costs. Avoid hypothetical, leading and "would you buy" questions.']
 };
 
 // scenarios: [id, skill, title, prompt, concept, [[option, score 0-3, feedback]...]]
@@ -306,11 +336,63 @@ const SC=[
  ['Publish 3 case studies with real results from pilot customers.',3,'Peers\' numbers are the most convincing proof.'],
  ['Call it "industry-leading" everywhere.',0,'Every company says that; buyers ignore it.'],
  ['Offer a free trial only.',2,'Helps, but skeptical buyers often won\'t even start one without proof.'],
- ['Send a cold email blast.',1,'Cold claims to cautious buyers rarely land.']]]
+ ['Send a cold email blast.',1,'Cold claims to cautious buyers rarely land.']]],
+['a1','sal','The first sales call','A café owner agreed to a 15-minute call about your inventory app. You have a 20-slide deck ready.','spin',[
+ ['Ask how they track stock today and what running out costs them.',3,'Questions first. You learn their pain and can tie your pitch to it.'],
+ ['Walk through all 20 slides so they see every feature.',0,'A feature tour talks past their actual problem and eats the call.'],
+ ['Offer a big discount upfront to make it easy.',0,'Discounting before they see value signals low worth.'],
+ ['Give a 2-minute overview, then ask questions.',2,'Decent, but leading with questions gets you better information.']]],
+['a2','sal','"It\'s too expensive"','A prospect says your $300/month service is too expensive.','objection',[
+ ['Ask "Too expensive compared to what?" and find out how they are judging it.',3,'Clarifying shows what the objection really is: budget, value or a cheaper rival.'],
+ ['Drop to $200 right away.',0,'You taught them that pushing back works, and cut your margin.'],
+ ['Explain all the features again, faster.',1,'Repeating the pitch doesn\'t address their concern.'],
+ ['Say "I understand" and end the call.',0,'An objection is often a request for more information, not a no.']]],
+['a3','sal','Silence after the demo','A promising lead loved your demo two weeks ago. Since then, no reply to one follow-up email.','followup',[
+ ['Follow up with something useful, like a short case study, and propose a specific time.',3,'Persistent, helpful follow-up closes many deals one email never would.'],
+ ['Give up. They\'re not interested.',0,'Most deals need several follow-ups. Silence usually means busy.'],
+ ['Send five emails this week.',0,'Pushy follow-up burns the relationship.'],
+ ['Wait for them to come back.',1,'Some will, most won\'t. You are leaving it to chance.']]],
+['a4','sal','Features or outcomes?','You sell accounting software to small shops. Your pitch opens with "real-time multi-currency ledger syncing".','benefits',[
+ ['Open with the outcome: "Close your books in an hour instead of a weekend."',3,'Buyers buy outcomes. Features are proof, not the headline.'],
+ ['Add more technical detail so it sounds advanced.',0,'Jargon loses non-technical buyers.'],
+ ['Keep it. Smart buyers will understand.',1,'Even smart buyers want to know what is in it for them first.'],
+ ['Put every feature on one slide.',1,'A list is still features, not outcomes.']]],
+['a5','sal','Ten minutes left','A meeting with a potential client is going well. Ten minutes remain.','close',[
+ ['Ask for a clear next step: "Shall we start a 2-week pilot on Monday?"',3,'Good meetings end with a concrete commitment, or you learn what is blocking it.'],
+ ['Say "Let me know if you\'re interested."',0,'That leaves the next step to them, and it often never happens.'],
+ ['Keep demonstrating until time runs out.',0,'You miss the moment to ask.'],
+ ['Promise to send more information.',1,'Better than nothing, but it is not a commitment.']]],
+['u1','cus','The interview question','You are exploring an app that helps busy parents plan meals. Which question should you ask in an interview?','momtest',[
+ ['"Tell me about the last time you planned meals for the week. What happened?"',3,'Specific past behaviour reveals real habits and pain.'],
+ ['"Would you use an app that plans your meals?"',0,'Hypothetical questions invite polite yeses.'],
+ ['"How much would you pay for this app?"',1,'Guesses about future spending are unreliable.'],
+ ['"Don\'t you hate meal planning?"',0,'A leading question gets you the answer you suggested.']]],
+['u2','cus','Pitch or listen?','In an interview, a potential customer starts describing a frustrating problem with their current tool.','listen',[
+ ['Keep asking: "What did you try? What did that cost you?"',3,'Dig into the problem; the details are gold.'],
+ ['Jump in: "Our product solves exactly that!"',0,'Pitching ends the learning and turns the interview into a sales call.'],
+ ['Note it and move to your next prepared question.',1,'You skip the most valuable thing they said.'],
+ ['Show them your prototype.',1,'Too early. Understand the problem fully first.']]],
+['u3','cus','Who is it for?','You plan to sell a productivity app to "everyone who works".','segment',[
+ ['Narrow it to a group, such as freelance designers juggling 5+ clients, and interview them.',3,'A specific segment has shared problems you can solve well.'],
+ ['Keep "everyone" so the market stays huge.',0,'"Everyone" is impossible to find, reach or satisfy.'],
+ ['Pick "office workers".',1,'Still too broad to share one pain.'],
+ ['Let the ads decide who signs up.',1,'Possible, but you will learn slowly and expensively.']]],
+['u4','cus','Test before building','You want to know if people would pay for an online cooking course for beginners. Building it takes 3 months.','smoke',[
+ ['Put up a page with a price and a pre-order button, and send some traffic to it.',3,'A smoke test measures real buying intent in days, not months.'],
+ ['Build the full course, then launch.',0,'Three months of work before any evidence.'],
+ ['Survey 200 people about their interest.',1,'Stated interest is weak evidence.'],
+ ['Ask your family what they think.',0,'Family will be kind, not honest.']]],
+['u5','cus','Mixed signals','After 12 interviews, 3 people describe the same painful problem in detail and already pay for workarounds. The other 9 are lukewarm.','pattern',[
+ ['Focus on the 3: find more people like them and learn what they share.',3,'People already paying for workarounds are your earliest customers.'],
+ ['Drop the idea: 75% weren\'t interested.',0,'Early markets are often a passionate minority.'],
+ ['Average the feedback and build for everyone.',0,'Averaging hides your strongest signal.'],
+ ['Do 50 more interviews before deciding.',1,'A few more is fine, but you already have a strong lead to follow.']]]
 ];
 
 // ---------- helpers ----------
 const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const unesc=s=>{const t=document.createElement('textarea');t.innerHTML=s;return t.value};
 const app=$('#app');
 const fmt=n=>'$'+Math.round(n).toLocaleString('en-US');
 const fk=n=>(n<0?'−':'')+'$'+(Math.abs(n)>=1000?(Math.abs(n)/1000).toFixed(Math.abs(n)>=10000?1:2).replace(/\.?0+$/,'')+'M':Math.round(Math.abs(n))+'k');
@@ -325,7 +407,8 @@ function shuffle(r,a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.flo
 // ---------- state ----------
 const KEY='founderGym.v1';
 const blank=()=>({xp:0,sk:Object.fromEntries(SKS.map(s=>[s,{xp:0,h:[]}])),days:{},daily:null,streak:0,bestStreak:0,lastDone:null,
- conf:{50:[0,0],75:[0,0],95:[0,0]},seen:[],con:{},runs:[],run:null,total:0,perfect:0});
+ conf:{50:[0,0],75:[0,0],95:[0,0]},seen:[],con:{},runs:[],run:null,total:0,perfect:0,
+ rev:[],revDone:0,ai:[],aiT:[],aiN:0,rp:[],profile:''});
 let S;
 try{S=Object.assign(blank(),JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){S=blank()}
 for(const s of SKS)S.sk[s]=S.sk[s]||{xp:0,h:[]};
@@ -384,6 +467,19 @@ const DR={
     :[[`No overlap. Change the terms (payment plan, extras) or walk away`,3,'Their maximum is below your minimum. Change the shape of the deal or walk away.'],[`Open at ${fmt(hi+10000)} to anchor high`,1,'Anchoring won\'t create an overlap that isn\'t there.'],[`Accept ${fmt(B)}, their maximum`,0,'That is below your own walk-away price.'],[`Meet in the middle at ${fmt(mid)}`,0,'Their budget can\'t reach it, and it is still below your minimum.']];
    return{s:'neg',t:'Find the ZOPA',c:'zopa',q:`You are selling ${it[0]} to ${it[1]}. You won't accept less than ${fmt(Sm)}. From your research, their maximum budget is about ${fmt(B)}. What should you do?`,
     o:shuffle(r,o),x:ok?`Zone of possible agreement: ${fmt(Sm)}–${fmt(B)}. Opening slightly above it leaves room to concede and still land high.`:`Your minimum ${fmt(Sm)} is above their maximum ${fmt(B)}, so there is no zone of agreement on price alone.`}}
+ ],
+ sal:[
+  r=>{const p=pick(r,['design agency','accounting software','gym membership','B2B cleaning service','online tutoring']);const D=between(r,4,20),c1=pick(r,[.05,.08,.1,.15,.2]),c2=pick(r,[.1,.2,.25,.3]);const L=D/(c1*c2);
+   return{s:'sal',t:'Work the funnel',c:'funnel',q:`You sell a ${p}. ${Math.round(c1*100)}% of leads you contact agree to a meeting, and ${Math.round(c2*100)}% of meetings become customers. You want ${D} new customers this month. How many leads do you need to contact?`,
+    o:opts4(r,L,[D/c1,D/c2,D/(c1+c2)],v=>Math.ceil(v).toLocaleString('en-US')+' leads','Correct.','Not quite. Both conversion steps apply.'),
+    x:`${D} ÷ ${c2} ÷ ${c1} ≈ ${Math.ceil(L).toLocaleString('en-US')} leads, which is about ${Math.ceil(L/20)} a working day.`}}
+ ],
+ cus:[
+  r=>{const c=pick(r,[['planned your team\'s shifts','plans shifts automatically','shift planning'],['did your business taxes','does your taxes for you','tax filing'],['looked for a babysitter','matches you with vetted sitters','finding childcare'],['ordered supplies for your restaurant','reorders supplies automatically','restaurant supplies'],['chased a late invoice','chases invoices for you','late invoices']]);
+   const good=pick(r,[`"Walk me through the last time you ${c[0]}."`,`"What did it cost you, in time or money, the last time you ${c[0]}?"`,`"What have you tried to make it easier since you last ${c[0]}?"`]);
+   const bad=shuffle(r,[[`"Would you use an app that ${c[1]}?"`,'Hypothetical. People say yes to be polite.'],[`"Wouldn\'t it be great to have something that ${c[1]}?"`,'Leading. It suggests the answer you want.'],[`"How much would you pay for something that ${c[1]}?"`,'A guess about the future, not evidence.'],['"Do you think our idea is good?"','Invites compliments, not facts.']]).slice(0,3);
+   return{s:'cus',t:'Pick the best question',c:'qcheck',q:`You are interviewing a potential customer about ${c[2]}. Which question will get you the most honest, useful answer?`,
+    o:shuffle(r,[[good,3,'It asks about a real, specific past event.'],...bad.map(b=>[b[0],0,b[1]])]),x:'Good discovery questions are about real past events, costs and workarounds.'}}
  ]
 };
 
@@ -405,13 +501,21 @@ function buildDaily(k){
 function ensureDaily(){const k=todayKey();if(!S.daily||S.daily.date!==k){S.daily=buildDaily(k);save()}return S.daily}
 
 // ---------- recording ----------
-function record(item,score,conf){
+const addDays=(k,n)=>{const [y,m,d]=k.split('-').map(Number);return todayKey(new Date(y,m-1,d+n))};
+const dueRev=()=>S.rev.filter(e=>e.due<=todayKey());
+function addAiLesson(s,n,t){if(n&&!S.ai.some(x=>x.n===n)){S.ai.push({s,n,t});if(S.ai.length>80)S.ai.shift()}}
+function gainXp(s,xp,h){S.xp+=xp;const sk=S.sk[s];sk.xp+=xp;if(h!=null){sk.h.push(h);if(sk.h.length>20)sk.h.shift()}
+ const k=todayKey();const dd=S.days[k]||(S.days[k]={xp:0,n:0,best:0});dd.xp+=xp;return dd}
+function record(item,score,conf,kind){
  const best=score===3;let xp=score*10+(best&&conf===95?5:0);
- const d=S.daily;if(d&&d.date===todayKey()&&d.i>=d.items.length)xp=Math.round(xp/2);
- S.xp+=xp;const sk=S.sk[item.s];sk.xp+=xp;sk.h.push(score);if(sk.h.length>20)sk.h.shift();
- S.conf[conf][0]++;if(best){S.conf[conf][1]++;S.perfect++}
- S.total++;S.con[item.c]=1;if(!item.drill){S.seen.push(item.id);if(S.seen.length>60)S.seen.shift()}
- const k=todayKey();const dd=S.days[k]||(S.days[k]={xp:0,n:0,best:0});dd.xp+=xp;dd.n++;if(best)dd.best++;
+ if(kind==='extra')xp=Math.round(xp/2);if(kind==='review')xp=score*5;
+ const dd=gainXp(item.s,xp,score);dd.n++;if(best)dd.best++;
+ S.conf[conf][0]++;if(best){S.conf[conf][1]++;S.perfect++}S.total++;
+ if(item.cn){addAiLesson(item.s,item.cn[1],item.cn[2]);if(kind==='ai')S.aiN++}else S.con[item.c]=1;
+ if(!item.drill&&!item.cn){S.seen.push(item.id);if(S.seen.length>60)S.seen.shift()}
+ if(kind==='review'){const e=S.rev.find(x=>x.u===ui.revU);
+  if(e){if(best){e.n++;if(e.n>=2){S.rev=S.rev.filter(x=>x!==e);S.revDone++}else e.due=addDays(todayKey(),5)}else{e.n=0;e.due=addDays(todayKey(),1)}}}
+ else if(!best&&!S.rev.some(x=>x.it.q===item.q)){S.rev.push({u:Date.now()+'-'+Math.floor(Math.random()*1e6),it:item,due:addDays(todayKey(),2),n:0});if(S.rev.length>40)S.rev.shift()}
  save();return xp}
 function finishDaily(){
  const k=todayKey();if(S.lastDone===k)return;
@@ -424,45 +528,60 @@ function liveStreak(){const y=new Date();y.setDate(y.getDate()-1);return(S.lastD
 function head(){const l=lvl(S.xp);$('#hLevel').textContent=`Level ${l} · ${title(l)}`;$('#hStreak').textContent=`Streak ${liveStreak()} day${liveStreak()===1?'':'s'}`}
 
 // ---------- TODAY ----------
-let ui={pick:null,conf:null,done:false,gained:0,extraItem:null,last:null};
+// ui.x/ui.kind: the current non-daily challenge ('extra', 'review' or 'ai'); ui.last: the daily item just answered
+let ui={pick:null,conf:null,done:false,gained:0,x:null,kind:null,last:null,revU:null,aiSkill:null,busy:'',err:''};
 function station(it,idx,d){const cls=idx<d.res.length?'done':idx===d.i?'cur':'';
  return`<div class="st ${it.s} ${cls}" style="--c:var(--${it.s})"><i>${idx<d.res.length?d.res[idx]:idx+1}</i>${SK[it.s].split(' ')[0]}</div>`}
+function startReview(){const e=dueRev()[0];if(e){ui.x=e.it;ui.kind='review';ui.revU=e.u}else{ui.x=null;ui.kind=null}}
 function vToday(){
- const d=ensureDaily();const finished=d.i>=d.items.length;
- const item=finished?(ui.done&&ui.last?ui.last:ui.extraItem):d.items[d.i];const isX=!!item&&item===ui.extraItem;
+ const d=ensureDaily();const finished=d.i>=d.items.length;const due=dueRev();
+ let item=null,kind=null;
+ if(ui.x&&ui.kind!=='ai'){item=ui.x;kind=ui.kind}
+ else if(ui.done&&ui.last)item=ui.last;
+ else if(!finished)item=d.items[d.i];
  const pct=Math.min(d.res.length,d.items.length-1)/(d.items.length-1)*100;
  let h=`<div class="hero"><div><h2>${finished?'Daily line complete':'Today\'s line'}</h2><p>Focus of the day: <b style="color:var(--${d.focus==='neg'?'ink':d.focus})">${SK[d.focus]}</b> · 5 stations · best answer = 30 XP, +5 if you were 95% sure</p></div></div>
  <div class="metro"><div class="fill" style="width:calc(${pct}% - ${pct/100*24}px)"></div>${d.items.map((it,i)=>station(it,i,d)).join('')}</div>`;
- if(finished&&!item){
+ if(due.length&&kind!=='review')h+=`<div class="card revc"><div><b>${due.length} mistake${due.length===1?'':'s'} to review.</b><br><span class="note">Get each one right twice, a few days apart, to clear it.</span></div><button class="btn" id="rev">Review now</button></div>`;
+ if(!item){
   const xp=(S.days[todayKey()]||{}).xp||0,b=(S.days[todayKey()]||{}).best||0;
   h+=`<div class="card"><h2 style="font-size:30px;font-weight:800">Nice work. ${xp} XP today.</h2>
    <p>You found the best answer ${b} time${b===1?'':'s'} today. Your streak is <b>${liveStreak()} day${liveStreak()===1?'':'s'}</b>. A new line opens tomorrow with different scenarios and fresh numbers.</p>
-   <div class="row"><button class="btn" id="more">Keep training (half XP)</button><a class="btn alt" href="#run" style="text-decoration:none">Play a startup run</a><a class="btn alt" href="#stats" style="text-decoration:none">See my stats</a></div></div>`;
-  app.innerHTML=h;$('#more').onclick=()=>{const r=Math.random;ui.extraItem=makeItem(r,pick(r,SKS),S.seen.slice(-24));resetUi();vToday()};return}
- h+=qCard(item,isX);
- app.innerHTML=h;bindQ(item,isX);
+   <div class="row"><button class="btn" id="more">Keep training (half XP)</button><a class="btn alt" href="#coach" style="text-decoration:none">Practise with the coach</a><a class="btn alt" href="#run" style="text-decoration:none">Play a startup run</a></div></div>`;
+ }else h+=qCard(item,kind);
+ app.innerHTML=h;
+ if($('#rev'))$('#rev').onclick=()=>{resetUi();startReview();vToday();window.scrollTo({top:0})};
+ if($('#more'))$('#more').onclick=()=>{const r=Math.random;ui.x=makeItem(r,pick(r,SKS),S.seen.slice(-24));ui.kind='extra';resetUi();vToday()};
+ if(item)bindQ(item,kind);
 }
 function resetUi(){ui.pick=null;ui.conf=null;ui.done=false;ui.gained=0;ui.last=null}
-function qCard(it,extra){
- const done=ui.done;const C=CON[it.c];
- return`<div class="card q" style="--c:var(--${it.s})"><span class="tag ${it.s}">${SK[it.s]}${it.drill?' · drill':''}${extra?' · extra':''}</span>
+function nextLabel(kind){return kind==='review'?(dueRev().length?'Next review':'Back to training'):kind==='extra'?'Another one':kind==='ai'?'Another challenge':S.daily.i>=S.daily.items.length?'Finish the line':'Next station'}
+function qCard(it,kind){
+ const done=ui.done;const C=it.cn||CON[it.c];
+ return`<div class="card q" style="--c:var(--${it.s})"><span class="tag ${it.s}">${SK[it.s]}${it.drill?' · drill':''}${kind==='extra'?' · extra':kind==='review'?' · review':kind==='ai'?' · written by Claude':''}</span>
  <h2>${it.t}</h2><p>${it.q}</p>
  <div class="opts">${it.o.map((o,i)=>{const cl=done?(o[1]===3?'best':i===ui.pick?'bad':''):(i===ui.pick?'pick':'');
   return`<button class="opt ${cl}" data-i="${i}" ${done?'disabled':''}>${o[0]}${done&&(i===ui.pick||o[1]===3)?`<small>${i===ui.pick?(o[1]===3?'Your pick · best answer. ':'Your pick. '):'Best answer. '}${o[2]}</small>`:''}</button>`}).join('')}</div>
  ${!done&&ui.pick!==null?`<div class="conf"><b>How sure are you?</b><div class="row">${[50,75,95].map(c=>`<button class="btn sm ${ui.conf===c?'':'alt'}" data-c="${c}">${c===50?'Guessing (50%)':c===75?'Fairly sure (75%)':'Certain (95%)'}</button>`).join('')}</div></div>`:''}
  ${done?`<div class="lesson" style="--c:var(--${it.s})"><h3>${C[1]}</h3><p>${it.x?it.x+' ':''}${C[2]}</p></div>
-  <div class="row" style="margin-top:16px;justify-content:space-between"><span class="xp">+${ui.gained} XP</span><button class="btn" id="next">${extra?'Another one':S.daily.i>=S.daily.items.length?'Finish the line':'Next station'}</button></div>`:''}
+  <div class="row" style="margin-top:16px;justify-content:space-between"><span class="xp">+${ui.gained} XP${kind==='review'?(it.o[ui.pick][1]===3?' · review progress saved':' · it will come back tomorrow'):(it.o[ui.pick][1]<3?' · added to your review list':'')}</span>
+  <span class="row">${AIst==='ok'?'<button class="btn alt" id="askc">Ask the coach about this</button>':''}<button class="btn" id="next">${nextLabel(kind)}</button></span></div>`:''}
  </div>`}
-function bindQ(it,extra){
- app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(ui.done)return;ui.pick=+b.dataset.i;rerender(it,extra)});
- app.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{ui.conf=+b.dataset.c;const sc=it.o[ui.pick][1];ui.gained=record(it,sc,ui.conf);ui.done=true;
-  if(!extra){ui.last=it;S.daily.res.push(sc===3?'✓':sc>=2?'~':'✗');S.daily.i++;save()}head();rerender(it,extra)});
+function bindQ(it,kind){
+ app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(ui.done)return;ui.pick=+b.dataset.i;route()});
+ app.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{ui.conf=+b.dataset.c;const sc=it.o[ui.pick][1];ui.gained=record(it,sc,ui.conf,kind);ui.done=true;
+  if(!kind){ui.last=it;S.daily.res.push(sc===3?'✓':sc>=2?'~':'✗');S.daily.i++;save()}head();route()});
+ const a=$('#askc');if(a)a.onclick=()=>{
+  const ctx=`Challenge (${SK[it.s]}): ${unesc(it.t)}. ${unesc(it.q)}\nOptions:\n${it.o.map(o=>`- ${unesc(o[0])} (score ${o[1]}/3: ${unesc(o[2])})`).join('\n')}\nThe founder picked: ${unesc(it.o[ui.pick][0])}`;
+  CH={mode:'ask',s:it.s,title:'About: '+unesc(it.t),who:'Coach',ctx,msgs:[],sugg:['Why is the best answer better than mine?','Give me a real-world example of this.','How can I practise this in real life this week?']};
+  if(location.hash==='#coach')route();else location.hash='coach'};
  const n=$('#next');if(n)n.onclick=()=>{
-  if(extra){const r=Math.random;ui.extraItem=makeItem(r,pick(r,SKS),S.seen.slice(-24))}
-  else if(S.daily.i>=S.daily.items.length){finishDaily();ui.extraItem=null;head()}
-  resetUi();vToday();window.scrollTo({top:0})};
+  if(kind==='review')startReview();
+  else if(kind==='extra'){const r=Math.random;ui.x=makeItem(r,pick(r,SKS),S.seen.slice(-24))}
+  else if(kind==='ai'){resetUi();genChallenge(ui.aiSkill);return}
+  else if(S.daily.i>=S.daily.items.length){finishDaily();head()}
+  resetUi();route();window.scrollTo({top:0})};
 }
-function rerender(it,extra){vToday()}
 
 // ---------- STARTUP RUN ----------
 // effect keys: c cash(k) m mrr(k) b burn(k) mo morale r reputation; risky: p chance, w win, f fail
@@ -595,6 +714,151 @@ function vRun(){
   app.innerHTML=h;$('#nx').onclick=()=>{R.phase='ev';save();vRun();window.scrollTo({top:0})}}
 }
 
+// ---------- COACH (Claude) ----------
+// AI: the `sample` namespace when this page runs inside Claude; AIst: 'loading' | 'ok' | 'off'
+let AI=null,AIst='off',CH=null;
+if(window.claude&&typeof claude.use==='function'){AIst='loading';
+ claude.use('sample').then(x=>{AI=x;AIst=x?'ok':'off';const v=curView();if(v==='coach'||(v==='today'&&ui.done))route()}).catch(()=>{AIst='off';if(curView()==='coach')route()})}
+const errMsg=e=>e&&e.code==='not_granted'?'Claude access wasn\'t allowed. You can allow it the next time you try.':e&&e.code==='rate_limited'?'Claude is busy right now. Wait a minute and try again.':'Couldn\'t get an answer from Claude. Try again.';
+async function askJSON(prompt){
+ let v;
+ try{v=await AI.json(prompt,{modelTier:'default'})}
+ catch(e){if(e&&(e.code==='not_granted'||e.code==='rate_limited'))throw e;const r=await AI(prompt,{modelTier:'default'});v=r.text}
+ if(typeof v==='string')v=JSON.parse(v.slice(v.indexOf('{'),v.lastIndexOf('}')+1));
+ return v}
+const bizLine=()=>S.profile?`The founder is building: ${S.profile}.`:'';
+async function genChallenge(s){
+ s=s||pick(Math.random,SKS);ui.aiSkill=s;ui.busy='gen';ui.err='';ui.x=null;ui.kind=null;resetUi();if(curView()==='coach')route();
+ const l=lvl(S.xp);
+ const p=`Create one multiple-choice training challenge for an aspiring entrepreneur.
+Skill: ${SK[s]}. Player level ${l} on a 1–10 scale: ${l<3?'keep it concrete and everyday':l<6?'make the trade-offs real and the options closer':'make it subtle: several options should look strong'}.
+${S.profile?`Set it inside this business, in a realistic moment it will face: ${S.profile}.`:'Pick a varied, realistic setting (any country, industry and company size).'}
+Do not repeat these recent titles: ${S.aiT.slice(-10).join('; ')||'none'}.
+Rules: a realistic situation in 2–4 sentences with concrete details or numbers; exactly 4 plausible options; scores are exactly one 3 (best), one 2, one 1 and one 0; each feedback is 1–2 sentences on why; the lesson names one real, well-known principle.
+Return only JSON: {"title":"max 6 words","prompt":"...","options":[{"text":"...","score":3,"feedback":"..."}],"lesson":{"name":"...","text":"1–2 sentences"}}`;
+ try{const v=await askJSON(p);
+  const o=(v.options||[]).slice(0,4).map(x=>[esc(x.text),clamp(Math.round(+x.score||0),0,3),esc(x.feedback)]);
+  if(o.length<3||!o.some(x=>x[1]===3)||!v.prompt)throw{};
+  ui.x={id:'ai',s,t:esc(v.title||'Challenge'),q:esc(v.prompt),o:shuffle(Math.random,o),c:'ai',cn:[s,esc(v.lesson&&v.lesson.name||'Coach lesson'),esc(v.lesson&&v.lesson.text||'')]};ui.kind='ai';
+  S.aiT.push(String(v.title||'').slice(0,60));if(S.aiT.length>30)S.aiT.shift();save()}
+ catch(e){ui.err=errMsg(e)}
+ ui.busy='';if(curView()==='coach')route()}
+
+const RPS=[
+ {s:'sal',t:'The skeptical buyer',who:'Jordan (buyer)',goal:'Book a follow-up demo by understanding their problem first.',
+  per:'Jordan, operations manager at a 40-person company. Busy, gets many sales calls, polite but skeptical. You picked up a call from the founder.',
+  hid:'Their team wastes about 6 hours a week on the problem this product addresses, and last month a mistake cost them a client. They tried one tool before and hated the setup.'},
+ {s:'neg',t:'The supplier raises prices',who:'Sam (supplier)',goal:'Keep your costs down without damaging the relationship.',
+  per:'Sam, owner of the small company that supplies the founder\'s main materials. Friendly but firm. You are announcing a 15% price rise.',
+  hid:'Your own costs rose 8%. What you really need is predictable orders and faster payment: you would accept 5% for a 12-month order commitment, or keep the old price for payment within 15 days.'},
+ {s:'cus',t:'The customer interview',who:'Alex (potential customer)',goal:'Learn about their real problem and current habits, without pitching.',
+  per:'Alex, a potential customer who fits the founder\'s target user. Kind and talkative. If the founder pitches or asks hypothetical questions, you give polite, vague compliments.',
+  hid:'You have a real, specific pain related to the founder\'s idea, use a messy spreadsheet workaround, and once paid for a tool but cancelled after 2 months. Share these details only when asked about specific past events.'},
+ {s:'fin',t:'The investor pitch',who:'Morgan (angel investor)',goal:'Earn a second meeting by answering tough questions clearly.',
+  per:'Morgan, an experienced angel investor. Direct, curious, short on time. You ask about market size, traction, unit economics, competition and why this team.',
+  hid:'You like founders who know their numbers and admit what they don\'t know. You dislike hype and vague answers. You would take a second meeting only if the founder shows real evidence or clear thinking.'},
+ {s:'lead',t:'The hard conversation',who:'Riley (teammate)',goal:'Address three missed deadlines, agree clear next steps and keep their trust.',
+  per:'Riley, a talented teammate who has missed three deadlines. You start a little defensive.',
+  hid:'You are overloaded with conflicting priorities from two people and embarrassed to say so. You open up if the founder is calm, curious and specific.'}
+];
+function rpSys(r){return`You are role-playing so a founder can practise ${SK[r.s].toLowerCase()}. You play: ${r.per}
+${bizLine()||'The founder runs a small startup; invent a plausible product if needed.'}
+The founder's goal: ${r.goal}
+Hidden details (reveal only when the founder earns them with good questions or arguments): ${r.hid}
+Rules: stay fully in character and never mention being an AI, a coach or a role-play. Speak like a real person in conversation: 1–4 short sentences, no lists, no stage directions, no markdown. Be realistic: reward good questions and arguments, push back on weak ones, and do not make it easy.`}
+function startRp(r){CH={mode:'rp',s:r.s,title:r.t,who:r.who,goal:r.goal,sys:rpSys(r),msgs:[],custom:r.custom};route();chatSend(null)}
+function buildInput(){
+ const m=CH.msgs.map(x=>({role:x.r,content:x.t}));
+ if(CH.mode==='rp')return[{role:'user',content:CH.sys+'\n\nStart the scene now with your opening line, in character.'},...m];
+ m[0]={role:'user',content:`You are a sharp, encouraging entrepreneurship mentor inside a training app called Founder Gym. ${bizLine()}
+${CH.ctx?'Context, the challenge the founder just answered:\n'+CH.ctx+'\n':''}Answer in plain text (no markdown symbols), under about 160 words, with concrete examples. When useful, end with one practical thing they can try this week.
+
+The founder asks: ${m[0].content}`};
+ return m}
+async function chatSend(text){
+ if(!CH||CH.busy||AIst!=='ok')return;
+ if(text!=null){text=text.trim();if(!text)return;CH.msgs.push({r:'user',t:text})}
+ const input=buildInput();CH.busy='chat';CH.err='';CH.live='';route();
+ try{const r=await AI(input,{cache:false,modelTier:'default',onText:({text})=>{CH.live=text;const el=$('#live');if(el){el.textContent=text;const c=$('#chat');if(c)c.scrollTop=c.scrollHeight}}});
+  CH.msgs.push({r:'assistant',t:r.text})}
+ catch(e){CH.err=errMsg(e);if(text!=null)CH.msgs.pop()}
+ CH.busy='';CH.live='';if(curView()==='coach')route()}
+async function getFeedback(){
+ if(!CH||CH.busy)return;CH.busy='fb';CH.err='';route();
+ const tr=CH.msgs.map(x=>(x.r==='user'?'FOUNDER: ':CH.who.toUpperCase()+': ')+x.t).join('\n');
+ const p=`You are an expert entrepreneurship coach. Evaluate the founder in this practice role-play.
+Scene: ${CH.title}. Founder's goal: ${CH.goal}
+${bizLine()}
+Transcript:
+${tr}
+
+Be honest and specific, and quote the founder's own words. Return only JSON:
+{"score":0-100 integer,"verdict":"one sentence","strengths":["...","..."],"improve":["...","...","..."],"rewrite":{"yours":"one founder line from the transcript","better":"a stronger version of it"},"lesson":{"name":"one well-known principle","text":"1–2 sentences"},"skill":"one of ${SKS.join(', ')}"}`;
+ try{const f=await askJSON(p);const sc=clamp(Math.round(+f.score||0),0,100);const s=CH.custom&&SK[f.skill]?f.skill:CH.s;const xp=Math.round(sc/2);
+  gainXp(s,xp,Math.round(sc/100*3));S.rp.push({d:todayKey(),t:CH.title,sc,s});if(S.rp.length>50)S.rp.shift();
+  if(f.lesson)addAiLesson(s,esc(f.lesson.name),esc(f.lesson.text));save();head();
+  CH.fb={sc,xp,s,v:f.verdict,st:f.strengths||[],im:f.improve||[],rw:f.rewrite,ls:f.lesson}}
+ catch(e){CH.err=errMsg(e)}
+ CH.busy='';if(curView()==='coach')route()}
+function vChat(){
+ const me=CH.msgs.filter(x=>x.r==='user').length,rp=CH.mode==='rp',max=12;
+ const bub=(r,t,id)=>`<div class="msg ${r==='user'?'me':''}"${id?` id="${id}"`:''}><b>${r==='user'?'You':esc(CH.who)}</b>${esc(t)}</div>`;
+ let h=`<div class="card"><span class="tag ${CH.s}" style="--c:var(--${CH.s})">${rp?'Role-play':'Ask the coach'} · ${SK[CH.s]}</span>
+ <h2 style="font-size:clamp(24px,4vw,32px);font-weight:800;margin:10px 0 4px">${esc(CH.title)}</h2>
+ ${rp?`<p class="note" style="margin:0">Your goal: ${esc(CH.goal)}${CH.custom?'':` · You are talking to ${esc(CH.who)}.`} Write the way you would speak.</p>`:''}
+ <div class="chat" id="chat">${CH.msgs.map(m=>bub(m.r,m.t)).join('')}${CH.busy==='chat'?`<div class="msg" id="live"><b>${esc(CH.who)}</b>${esc(CH.live||'…')}</div>`:''}</div>
+ ${CH.err?`<p class="err">${esc(CH.err)}</p>`:''}`;
+ if(CH.fb){const f=CH.fb;
+  h+=`<div class="lesson fb" style="--c:var(--${f.s})"><h3 style="font-size:28px">${f.sc} / 100</h3><p><b>${esc(f.v)}</b></p>
+  <p style="margin-top:12px"><b>What worked</b></p><ul>${f.st.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+  <p><b>What to improve</b></p><ul>${f.im.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+  ${f.rw&&f.rw.yours?`<p><b>Try saying it this way</b></p><p class="note">You said: "${esc(f.rw.yours)}"</p><p>Better: "${esc(f.rw.better)}"</p>`:''}
+  ${f.ls?`<p style="margin-top:12px"><b>${esc(f.ls.name)}</b>: ${esc(f.ls.text)}</p>`:''}</div>
+  <div class="row" style="margin-top:16px;justify-content:space-between"><span class="xp">+${f.xp} XP · ${SK[f.s]}</span><span class="row"><button class="btn alt" id="again">Try this one again</button><button class="btn" id="leave">Back to the coach</button></span></div></div>`;
+  return h}
+ const sugg=!rp&&!CH.msgs.length&&CH.sugg?`<div class="chips" style="margin-bottom:10px">${CH.sugg.map((x,i)=>`<button style="--c:var(--${CH.s})" class="${CH.s}" data-sg="${i}">${esc(x)}</button>`).join('')}</div>`:'';
+ h+=`${sugg}<form id="cf"><textarea id="ci" rows="2" placeholder="${rp?'Your reply…':'Ask anything about starting or running a business…'}" ${CH.busy||me>=max?'disabled':''}></textarea>
+ <div class="row" style="margin-top:10px"><button class="btn" ${CH.busy||me>=max?'disabled':''}>Send</button>
+ ${rp?`<button type="button" class="btn alt" id="fbk" ${CH.busy||me<2?'disabled':''}>${CH.busy==='fb'?'Scoring your conversation…':'End and get feedback'}</button>`:''}
+ <button type="button" class="btn alt" id="leave">Leave</button></div>
+ ${rp?`<p class="note">${me<2?'Send at least 2 messages before asking for feedback.':me>=max?'That\'s the end of the conversation. Get your feedback.':`${max-me} messages left.`}</p>`:''}</form></div>`;
+ return h}
+function bindChat(){
+ const c=$('#chat');if(c)c.scrollTop=c.scrollHeight;
+ const f=$('#cf');if(f){f.onsubmit=e=>{e.preventDefault();chatSend($('#ci').value)};
+  $('#ci').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();chatSend(e.target.value)}};if(!CH.busy)$('#ci').focus({preventScroll:true})}
+ app.querySelectorAll('[data-sg]').forEach(b=>b.onclick=()=>chatSend(CH.sugg[+b.dataset.sg]));
+ if($('#fbk'))$('#fbk').onclick=getFeedback;
+ if($('#leave'))$('#leave').onclick=()=>{CH=null;route();window.scrollTo({top:0})};
+ if($('#again'))$('#again').onclick=()=>{const r={s:CH.s,t:CH.title,who:CH.who,goal:CH.goal,custom:CH.custom};const sys=CH.sys;CH={mode:'rp',...r,sys,msgs:[]};route();chatSend(null)};
+}
+function vCoach(){
+ let h=`<div class="hero"><div><h2>Coach</h2><p>Claude writes new challenges for you, plays the other side in practice conversations, and answers your questions.</p></div></div>`;
+ if(AIst!=='ok'){
+  h+=`<div class="card">${AIst==='loading'?'<p><b>Connecting to Claude…</b></p>':`<h3 style="font-size:22px;margin-bottom:8px">The coach needs Claude</h3>
+   <p>Open Founder Gym inside Claude to use the coach. Opened as a plain file, the daily training, reviews, startup runs and stats all still work; only the coach is unavailable.</p>`}</div>`;
+  app.innerHTML=h;return}
+ if(CH){app.innerHTML=h+vChat();bindChat();return}
+ h+=`<div class="card"><label for="biz">What are you building? (optional)</label><input type="text" id="biz" maxlength="200" value="${esc(S.profile)}" placeholder="For example: a meal-prep delivery service for university students">
+  <p class="note" style="margin:6px 0 0">The coach sets its challenges and role-plays in your business, so practice matches your real situation.</p></div>`;
+ if(ui.kind==='ai'&&ui.x){h+=`<p><button class="btn alt sm" id="aiback">Back to the coach menu</button></p>`+qCard(ui.x,'ai');app.innerHTML=h;bindQ(ui.x,'ai');bindBiz();$('#aiback').onclick=()=>{ui.x=null;ui.kind=null;resetUi();route()};return}
+ h+=`<h3 class="sec">A new challenge from Claude</h3><div class="card"><p style="margin-top:0">Pick a skill. Claude writes a fresh scenario at your level. Wrong answers go into your review list like any other challenge.</p>
+  <div class="chips">${SKS.map(s=>`<button class="${s}" style="--c:var(--${s})" data-g="${s}" ${ui.busy?'disabled':''}>${SK[s]}</button>`).join('')}<button style="--c:var(--blk);color:var(--bg)" data-g="" ${ui.busy?'disabled':''}>Surprise me</button></div>
+  ${ui.busy==='gen'?`<p><b>Claude is writing a ${SK[ui.aiSkill].toLowerCase()} challenge…</b></p>`:''}${ui.err?`<p class="err">${esc(ui.err)}</p>`:''}</div>
+ <h3 class="sec">Practice conversations</h3><div class="card"><p style="margin-top:0">Talk it through with a character Claude plays, then get a score out of 100 with specific feedback.</p>
+  <div class="rps">${RPS.map((r,i)=>`<div class="rp" style="--c:var(--${r.s})"><span class="tag ${r.s}" style="--c:var(--${r.s})">${SK[r.s]}</span><h3>${r.t}</h3><p>${r.goal}</p><button class="btn sm" data-rp="${i}">Start</button></div>`).join('')}
+  <div class="rp" style="--c:var(--ink)"><h3>Your own situation</h3><textarea id="crp" rows="3" placeholder="For example: asking my landlord to lower the rent for my shop"></textarea><button class="btn sm" id="crpb">Start</button></div></div>
+  ${S.rp.length?`<p class="note" style="margin-bottom:0">Recent scores: ${S.rp.slice(-5).reverse().map(r=>`${esc(r.t)} ${r.sc}`).join(' · ')}</p>`:''}</div>
+ <h3 class="sec">Ask the coach</h3><div class="card"><form id="askf"><textarea id="askq" rows="2" placeholder="For example: How do I price my first product?"></textarea><div class="row" style="margin-top:10px"><button class="btn">Ask</button></div></form></div>`;
+ app.innerHTML=h;bindBiz();
+ app.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>genChallenge(b.dataset.g||null));
+ app.querySelectorAll('[data-rp]').forEach(b=>b.onclick=()=>{startRp(RPS[+b.dataset.rp]);window.scrollTo({top:0})});
+ $('#crpb').onclick=()=>{const d=$('#crp').value.trim();if(!d){$('#crp').focus();return}
+  startRp({s:'dec',t:'Your own situation',who:'Them',goal:d.slice(0,300),custom:1,per:'the most relevant other person in this situation, as described by the founder: '+d.slice(0,300),hid:'Invent realistic motives, constraints and objections that a skilled founder could uncover with good questions.'});window.scrollTo({top:0})};
+ $('#askf').onsubmit=e=>{e.preventDefault();const q=$('#askq').value.trim();if(!q)return;CH={mode:'ask',s:'dec',title:'Ask the coach',who:'Coach',msgs:[]};chatSend(q);window.scrollTo({top:0})};
+}
+function bindBiz(){const b=$('#biz');if(b)b.onchange=()=>{S.profile=b.value.trim().slice(0,200);save()}}
+
 // ---------- STATS ----------
 const BADGES=[
  ['First station','Answer your first challenge',()=>S.total>=1],
@@ -609,7 +873,10 @@ const BADGES=[
  ['Rising star','Startup valued at $3M+',()=>S.runs.some(r=>r.v>=3000)],
  ['Unicorn track','Startup valued at $8M+',()=>S.runs.some(r=>r.v>=8000)],
  ['Well rounded','Every skill rated 60+',()=>SKS.every(s=>S.sk[s].h.length>=3&&rating(s)>=60)],
- ['Scholar','Unlock half of all lessons',()=>Object.keys(S.con).length>=Object.keys(CON).length/2]
+ ['Scholar','Unlock half of all lessons',()=>Object.keys(S.con).length>=Object.keys(CON).length/2],
+ ['Comeback','Clear 5 mistakes in review',()=>S.revDone>=5],
+ ['Coached','Answer 5 challenges written by Claude',()=>S.aiN>=5],
+ ['Smooth talker','Score 80+ in a practice conversation',()=>S.rp.some(r=>r.sc>=80)]
 ];
 function radar(){const n=SKS.length,cx=160,cy=140,R=100;const pt=(i,v)=>{const a=-Math.PI/2+i*2*Math.PI/n;return[cx+Math.cos(a)*R*v,cy+Math.sin(a)*R*v]};
  const rings=[.25,.5,.75,1].map(k=>`<polygon points="${SKS.map((_,i)=>pt(i,k).join(',')).join(' ')}" fill="none" stroke="var(--line)" stroke-width="1.5"/>`).join('');
@@ -622,7 +889,7 @@ function vStats(){
  const l=lvl(S.xp),a=lvlXp(l),b=lvlXp(l+1);const acc=S.total?Math.round(S.perfect/S.total*100):0;
  const days=[];for(let i=13;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const k=todayKey(d);days.push([d,(S.days[k]||{}).xp||0])}
  const mx=Math.max(50,...days.map(d=>d[1]));
- const cb=[[95,'Certain'],[75,'Fairly sure'],[50,'Guessing']];
+ const cb=[[95,'Certain'],[75,'Fairly sure'],[50,'Guessing']];const weak=SKS.slice().sort((x,y)=>rating(x)-rating(y))[0];
  const best=S.runs.length?Math.max(...S.runs.map(x=>x.v)):0;
  const got=BADGES.filter(x=>x[2]()).length;
  app.innerHTML=`<div class="hero"><div><h2>${title(l)}, level ${l}</h2><p>${S.xp.toLocaleString('en-US')} XP · ${b-S.xp} XP to level ${l+1}</p></div></div>
@@ -631,12 +898,14 @@ function vStats(){
   <div class="tile"><div class="k">Current streak</div><div class="v">${liveStreak()} day${liveStreak()===1?'':'s'}</div><div class="s">Best: ${S.bestStreak}</div></div>
   <div class="tile"><div class="k">Challenges answered</div><div class="v">${S.total}</div><div class="s">${S.perfect} best answers</div></div>
   <div class="tile"><div class="k">Best-answer rate</div><div class="v">${acc}%</div><div class="s">All time</div></div>
+  <div class="tile"><div class="k">Mistakes to review</div><div class="v">${dueRev().length} due</div><div class="s">${S.rev.length} on the list · ${S.revDone} cleared</div></div>
+  <div class="tile"><div class="k">Practice conversations</div><div class="v">${S.rp.length?Math.max(...S.rp.map(r=>r.sc))+' best':'–'}</div><div class="s">${S.rp.length} played${S.rp.length?' · average '+Math.round(S.rp.reduce((a,r)=>a+r.sc,0)/S.rp.length):''}</div></div>
   <div class="tile"><div class="k">Best startup run</div><div class="v">${S.runs.length?fk(best):'–'}</div><div class="s">${S.runs.length} run${S.runs.length===1?'':'s'} · ${S.runs.filter(r=>r.ok).length} survived</div></div>
  </div>
  <div class="two">
   <div><h3 class="sec">Skill radar</h3><div class="card">${radar()}<p class="note" style="text-align:center;margin:6px 0 0">Rating = quality of your last 20 answers in each skill.</p></div></div>
   <div><h3 class="sec">Skills</h3><div class="card">${SKS.map(s=>{const r=rating(s);return`<div class="sk"><b>${SK[s]}</b><div class="bar"><span style="width:${r}%;--c:var(--${s})"></span></div><span>${S.sk[s].h.length?r:'–'} <span class="note">L${lvl(S.sk[s].xp*6)}</span></span></div>`}).join('')}
-   <p class="note" style="margin:8px 0 0">Weakest skill: <b>${SK[SKS.slice().sort((x,y)=>rating(x)-rating(y))[0]]}</b>. Use extra training after your daily line to work on it.</p></div></div>
+   <p class="note" style="margin:8px 0 0">Weakest skill: <b>${SK[weak]}</b>. Practise it with extra training or a challenge from the coach.</p></div></div>
  </div>
  <div class="two">
   <div><h3 class="sec">Last 14 days</h3><div class="card"><div class="days">${days.map(([d,v])=>`<div title="${v} XP"><span style="height:${v/mx*100}%;${todayKey(d)===todayKey()?'background:var(--neg)':''}"></span>${d.getDate()}</div>`).join('')}</div><p class="note" style="margin:8px 0 0">XP earned each day. Today is in amber.</p></div></div>
@@ -653,15 +922,16 @@ function vStats(){
 }
 
 // ---------- LESSONS ----------
-function vLessons(){const keys=Object.keys(CON);const n=keys.filter(k=>S.con[k]).length;
+function vLessons(){const keys=Object.keys(CON);const n=keys.filter(k=>S.con[k]).length;const aiL=S.ai.length?`<h3 class="sec">From your coach · ${S.ai.length}</h3><div class="lessons">${S.ai.slice().reverse().map(x=>`<div class="lesson" style="--c:var(--${x.s})"><h3>${x.n}</h3><p>${x.t}</p></div>`).join('')}</div>`:'';
  app.innerHTML=`<div class="hero"><div><h2>Lessons · ${n} of ${keys.length}</h2><p>Each principle unlocks the first time you meet it in a challenge.</p></div></div>
- ${SKS.map(s=>`<h3 class="sec" style="color:var(--${s==='neg'?'ink':s})">${SK[s]}</h3><div class="lessons">${keys.filter(k=>CON[k][0]===s).map(k=>S.con[k]?`<div class="lesson" style="--c:var(--${s})"><h3>${CON[k][1]}</h3><p>${CON[k][2]}</p></div>`:`<div class="lesson lock" style="--c:var(--line)"><h3>${CON[k][1]}</h3><p>Locked. Meet it in a challenge to unlock.</p></div>`).join('')}</div>`).join('')}`}
+ ${SKS.map(s=>`<h3 class="sec" style="color:var(--${s==='neg'?'ink':s})">${SK[s]}</h3><div class="lessons">${keys.filter(k=>CON[k][0]===s).map(k=>S.con[k]?`<div class="lesson" style="--c:var(--${s})"><h3>${CON[k][1]}</h3><p>${CON[k][2]}</p></div>`:`<div class="lesson lock" style="--c:var(--line)"><h3>${CON[k][1]}</h3><p>Locked. Meet it in a challenge to unlock.</p></div>`).join('')}</div>`).join('')}${aiL}`}
 
 // ---------- routing ----------
-const V={today:vToday,run:vRun,stats:vStats,lessons:vLessons};
-function route(){const v=V[location.hash.slice(1)]?location.hash.slice(1):'today';
+const V={today:vToday,coach:vCoach,run:vRun,stats:vStats,lessons:vLessons};
+function curView(){return V[location.hash.slice(1)]?location.hash.slice(1):'today'}
+function route(){const v=curView();
  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));head();V[v]()}
-addEventListener('hashchange',()=>{if(ui.done)ui.extraItem=null;resetUi();route()});
+addEventListener('hashchange',()=>{if(ui.done&&ui.kind!=='review'){ui.x=null;ui.kind=null}resetUi();route()});
 route();
 }
 </script>
