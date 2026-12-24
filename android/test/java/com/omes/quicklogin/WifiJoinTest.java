@@ -22,8 +22,8 @@ public class WifiJoinTest {
         }
         public String connectedTo() { return connected; }
         public String security(String ssid) { return inRange ? security : null; }
-        public int add(String ssid, String password) {
-            log.add("add " + ssid + (password == null ? "" : " with " + password));
+        public int add(String ssid, String user, String password) {
+            log.add("add " + ssid + (user == null ? "" : " as " + user + "/" + password));
             if (!addWorks) return -1;
             saved.add(9); return 9;
         }
@@ -32,10 +32,8 @@ public class WifiJoinTest {
     }
     final FakeWifi w = new FakeWifi();
 
-    String password = "shared";
-
     State run(int seconds) {
-        WifiJoin j = new WifiJoin(w, "Student-5G", password, 0);
+        WifiJoin j = new WifiJoin(w, "Student-5G", "ABC1", "pw", 0);
         State s = State.WORKING;
         for (long t = 0; t <= seconds * 1000L && s == State.WORKING; t += 500) s = j.next(t);
         return s;
@@ -58,7 +56,7 @@ public class WifiJoinTest {
     @Test public void saysWhenWifiWillNotTurnOn() {
         final FakeWifi stuck = new FakeWifi() { public void turnOn() { log.add("turnOn"); } };
         stuck.on = false;
-        WifiJoin j = new WifiJoin(stuck, "Student-5G", "shared", 0);
+        WifiJoin j = new WifiJoin(stuck, "Student-5G", "ABC1", "pw", 0);
         assertEquals(State.WORKING, j.next(0));
         assertEquals(State.WORKING, j.next(5000));
         assertEquals(State.TURN_ON_WIFI, j.next(10001));
@@ -78,19 +76,23 @@ public class WifiJoinTest {
         assertEquals(State.TURN_ON_LOCATION, run(60));
         assertTrue(w.log.isEmpty());
     }
-    @Test public void usesTheSharedPasswordWhenTheNetworkHasOne() {
-        w.security = Wifi.PASSWORD; w.saved.add(4); w.connected = "Student-5G";
+    @Test public void joinsWithTheAccountsOwnLogin() {
+        w.security = Wifi.LOGIN; w.saved.add(4); w.connected = "Student-5G";
         assertEquals(State.JOINED, run(60));
-        assertEquals(Arrays.asList("forget 4", "add Student-5G with shared", "connect 9"), w.log);
+        assertEquals(Arrays.asList("forget 4", "add Student-5G as ABC1/pw", "connect 9"), w.log);
     }
-    @Test public void asksForTheSharedPasswordBeforeForgettingAnything() {
-        w.security = Wifi.PASSWORD; w.saved.add(4); password = "";
-        assertEquals(State.NEEDS_PASSWORD, run(60));
-        assertTrue(w.log.isEmpty());
+    @Test public void stopsThePhoneRetryingALoginThatDoesNotWork() {
+        w.security = Wifi.LOGIN; w.network = false;
+        assertEquals(State.CHECK_LOGIN, run(60));
+        assertEquals("forget 9", w.log.get(w.log.size() - 1));
+        assertTrue(w.saved.isEmpty());
     }
-    @Test public void pointsAtTheSharedPasswordWhenJoiningFails() {
-        w.security = Wifi.PASSWORD; w.network = false;
-        assertEquals(State.CHECK_PASSWORD, run(60));
+    @Test public void aSlowJoinStillCounts() {
+        w.security = Wifi.LOGIN; w.network = false;
+        WifiJoin j = new WifiJoin(w, "Student-5G", "ABC1", "pw", 0);
+        for (long t = 0; t < 30000; t += 500) assertEquals(State.WORKING, j.next(t));
+        w.network = true;
+        assertEquals(State.JOINED, j.next(30000));
     }
     @Test public void leavesTheSavedNetworkAloneWhenOutOfRange() {
         w.inRange = false; w.saved.add(4);
@@ -100,9 +102,9 @@ public class WifiJoinTest {
     @Test public void waitsForTheFirstScan() {
         final FakeWifi slow = new FakeWifi() {
             int asked;
-            public String security(String ssid) { return ++asked < 10 ? null : Wifi.PASSWORD; }
+            public String security(String ssid) { return ++asked < 10 ? null : Wifi.LOGIN; }
         };
-        WifiJoin j = new WifiJoin(slow, "Student-5G", "shared", 0);
+        WifiJoin j = new WifiJoin(slow, "Student-5G", "ABC1", "pw", 0);
         State s = State.WORKING;
         for (long t = 0; t <= 60000 && s == State.WORKING; t += 500) s = j.next(t);
         assertEquals(State.JOINED, s);
@@ -112,7 +114,7 @@ public class WifiJoinTest {
         assertEquals(State.FAILED, run(60));
     }
     @Test public void refusesAKindOfNetworkItDoesNotKnow() {
-        w.security = "[WPA2-EAP-CCMP][ESS]"; w.saved.add(4);
+        w.security = "[WPA2-PSK-CCMP][ESS]"; w.saved.add(4);
         assertEquals(State.UNSUPPORTED, run(60));
         assertTrue("nothing is forgotten", w.log.isEmpty());
     }

@@ -9,10 +9,16 @@ import android.net.NetworkRequest;
 import android.net.wifi.ScanResult;
 import android.net.wifi.SupplicantState;
 import android.net.wifi.WifiConfiguration;
+import android.net.wifi.WifiEnterpriseConfig;
 import android.net.wifi.WifiInfo;
 import android.net.wifi.WifiManager;
 import android.os.Build;
 import android.provider.Settings;
+import java.io.IOException;
+import java.io.InputStream;
+import java.security.cert.CertificateException;
+import java.security.cert.CertificateFactory;
+import java.security.cert.X509Certificate;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -85,19 +91,44 @@ final class PhoneWifi implements Wifi {
         List<ScanResult> seen = wifi.getScanResults();
         if (seen != null) for (ScanResult r : seen) {
             if (!ssid.equals(r.SSID)) continue;
-            // A locked access point wins over an open one with the same name, which anyone could set up.
-            if (r.capabilities.contains("PSK")) return PASSWORD;
-            if (found == null || found.equals(OPEN)) found = r.capabilities.matches(".*(EAP|WEP|SAE).*") ? r.capabilities : OPEN;
+            // An access point with logins wins over an open one with the same name, which anyone could set up.
+            if (r.capabilities.contains("EAP")) return LOGIN;
+            if (found == null || found.equals(OPEN)) found = r.capabilities.matches(".*(PSK|WEP|SAE).*") ? r.capabilities : OPEN;
         }
         return found;
     }
 
-    @Override public int add(String ssid, String password) {
+    @Override public int add(String ssid, String user, String password) {
         WifiConfiguration c = new WifiConfiguration();
         c.SSID = quote(ssid);
-        c.allowedKeyManagement.set(password == null ? WifiConfiguration.KeyMgmt.NONE : WifiConfiguration.KeyMgmt.WPA_PSK);
-        if (password != null) c.preSharedKey = quote(password);
+        if (user == null) {
+            c.allowedKeyManagement.set(WifiConfiguration.KeyMgmt.NONE);
+        } else {
+            c.allowedKeyManagement.set(WifiConfiguration.KeyMgmt.WPA_EAP);
+            c.allowedKeyManagement.set(WifiConfiguration.KeyMgmt.IEEE8021X);
+            c.enterpriseConfig.setEapMethod(WifiEnterpriseConfig.Eap.PEAP);
+            c.enterpriseConfig.setPhase2Method(WifiEnterpriseConfig.Phase2.MSCHAPV2);
+            c.enterpriseConfig.setIdentity(user);
+            c.enterpriseConfig.setPassword(password);
+            // This is what tapping "Trust" does by hand, but stricter: the login is only ever sent to a
+            // network that proves it belongs to the university, never to a fake one with the same name.
+            c.enterpriseConfig.setCaCertificates(universityCertificates());
+            c.enterpriseConfig.setDomainSuffixMatch("xmu.edu.my");
+        }
         return wifi.addNetwork(c);
+    }
+
+    private X509Certificate[] universityCertificates() {
+        try {
+            InputStream in = context.getAssets().open("university-ca.pem");
+            try {
+                return CertificateFactory.getInstance("X.509").generateCertificates(in).toArray(new X509Certificate[0]);
+            } finally {
+                in.close();
+            }
+        } catch (IOException | CertificateException e) {
+            throw new IllegalStateException(e);
+        }
     }
 
     @Override public void connect(int id) {

@@ -10,6 +10,7 @@ the Wi-Fi page, then opens **acad.xmu.edu.my** signed in with the same account.
 3. Open the app, tap **Add account**, and enter a name, student ID and password.
 4. Tap the name. Allow location ("Precise", "While using the app"); Android hides Wi-Fi names without it.
 5. First time only: if the phone already has Student-5G saved, the app asks you to forget it by hand.
+   After that it forgets and rejoins it by itself, with no "Trust" question.
 
 ## Good to know
 - Passwords are encrypted on the phone and are not in this repository or in backups. Anyone who can
@@ -19,11 +20,8 @@ the Wi-Fi page, then opens **acad.xmu.edu.my** signed in with the same account.
 
 ## Build and test
     sudo apt-get install aapt apksigner zipalign    # plus a JDK
-    WIFI_PASSWORD=... KEYSTORE=/path/key.jks KEYPASS=... ./build.sh    # build/quick-login.apk
+    KEYSTORE=/path/key.jks KEYPASS=... ./build.sh    # build/quick-login.apk
     test/run.sh                                      # needs Node and Playwright's Chromium
-
-`WIFI_PASSWORD` is the Wi-Fi password all students share (see the student handbook). Leave it out and
-the app asks for it once.
 
 Updates install over the old version only if signed with the same key.
 

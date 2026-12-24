@@ -15,7 +15,6 @@ import android.os.Handler;
 import android.os.SystemClock;
 import android.provider.Settings;
 import android.view.View;
-import android.view.inputmethod.InputMethodManager;
 import android.webkit.CookieManager;
 import android.webkit.DownloadListener;
 import android.webkit.SslErrorHandler;
@@ -27,7 +26,6 @@ import android.webkit.WebStorage;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.Button;
-import android.widget.EditText;
 import android.widget.TextView;
 import android.widget.Toast;
 import java.io.IOException;
@@ -165,7 +163,7 @@ public class LoginActivity extends Activity {
         wifi = null;
         if (first == Stage.JOIN) {
             wifi = new PhoneWifi(this);
-            join = new WifiJoin(wifi, BuildInfo.SSID, Vault.wifiPassword(this), SystemClock.elapsedRealtime());
+            join = new WifiJoin(wifi, BuildInfo.SSID, account.studentId, account.password, SystemClock.elapsedRealtime());
             mark(R.id.step_join, R.string.step_join, '>');
             mark(R.id.step_wifi, R.string.step_wifi, ' ');
             mark(R.id.step_acad, R.string.step_acad, ' ');
@@ -210,8 +208,7 @@ public class LoginActivity extends Activity {
             case FORGET_BY_HAND: problem(getString(R.string.forget_by_hand), R.string.wifi_settings, wifiSettings); return;
             case NOT_FOUND: problem(getString(R.string.not_found)); return;
             case UNSUPPORTED: problem(getString(R.string.unsupported, wifi.security(BuildInfo.SSID))); return;
-            case NEEDS_PASSWORD: askWifiPassword(R.string.needs_wifi_password); return;
-            case CHECK_PASSWORD: askWifiPassword(R.string.check_wifi_password); return;
+            case CHECK_LOGIN: problem(getString(R.string.check_login)); return;
             default: problem(getString(R.string.join_failed), R.string.wifi_settings, wifiSettings);
         }
     }
@@ -446,7 +443,7 @@ public class LoginActivity extends Activity {
 
     private void hideMessage() {
         findViewById(R.id.message).setVisibility(View.GONE);
-        for (int id : new int[] {R.id.wifi_password, R.id.first, R.id.second, R.id.third}) findViewById(id).setVisibility(View.GONE);
+        for (int id : new int[] {R.id.first, R.id.second, R.id.third}) findViewById(id).setVisibility(View.GONE);
     }
 
     private void button(int view, int text, final Runnable action) {
@@ -470,30 +467,6 @@ public class LoginActivity extends Activity {
         });
         button(R.id.second, R.string.stop, new Runnable() {
             @Override public void run() { finish(); }
-        });
-    }
-
-    private void askWifiPassword(int why) {
-        problem(getString(why));
-        final EditText box = (EditText) findViewById(R.id.wifi_password);
-        box.setText(Vault.wifiPassword(this));
-        box.setVisibility(View.VISIBLE);
-        button(R.id.first, R.string.save_and_retry, new Runnable() {
-            @Override public void run() {
-                String typed = box.getText().toString().trim();
-                if (typed.length() < 8) { // the shortest a Wi-Fi password can be
-                    box.setError(getString(R.string.wifi_password_short));
-                    return;
-                }
-                try {
-                    Vault.saveWifiPassword(LoginActivity.this, typed);
-                } catch (Exception e) {
-                    Toast.makeText(LoginActivity.this, R.string.save_failed, Toast.LENGTH_LONG).show();
-                    return;
-                }
-                ((InputMethodManager) getSystemService(INPUT_METHOD_SERVICE)).hideSoftInputFromWindow(box.getWindowToken(), 0);
-                start();
-            }
         });
     }
 
