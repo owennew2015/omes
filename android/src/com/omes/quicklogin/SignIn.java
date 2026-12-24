@@ -38,7 +38,7 @@ final class SignIn {
             waitingSince = now;
             return Act.ASK;
         }
-        return now - waitingSince > 45000 ? Act.TIMEOUT : Act.WAIT;
+        return now - waitingSince > 30000 ? Act.TIMEOUT : Act.WAIT;
     }
 
     private Act afterFill(long now, Page page) {

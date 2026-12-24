@@ -37,7 +37,7 @@ public class WifiJoinTest {
     final FakeWifi w = new FakeWifi();
 
     State run(int seconds) {
-        WifiJoin j = new WifiJoin(w, "Student-5G", "ABC1", "pw", 0);
+        WifiJoin j = new WifiJoin(w, "Student-5G", "ABC1", "pw", false, 0);
         State s = State.WORKING;
         for (long t = 0; t <= seconds * 1000L && s == State.WORKING; t += 500) s = j.next(t);
         return s;
@@ -65,7 +65,7 @@ public class WifiJoinTest {
     @Test public void saysWhenWifiWillNotTurnOn() {
         final FakeWifi stuck = new FakeWifi() { public void turnOn() { log.add("turnOn"); } };
         stuck.on = false;
-        WifiJoin j = new WifiJoin(stuck, "Student-5G", "ABC1", "pw", 0);
+        WifiJoin j = new WifiJoin(stuck, "Student-5G", "ABC1", "pw", false, 0);
         assertEquals(State.WORKING, j.next(0));
         assertEquals(State.WORKING, j.next(5000));
         assertEquals(State.TURN_ON_WIFI, j.next(10001));
@@ -102,7 +102,7 @@ public class WifiJoinTest {
     }
     @Test public void aSlowJoinStillCounts() {
         w.security = Wifi.LOGIN; w.network = false;
-        WifiJoin j = new WifiJoin(w, "Student-5G", "ABC1", "pw", 0);
+        WifiJoin j = new WifiJoin(w, "Student-5G", "ABC1", "pw", false, 0);
         for (long t = 0; t < 30000; t += 500) assertEquals(State.WORKING, j.next(t));
         w.network = true;
         assertEquals(State.JOINED, j.next(30000));
@@ -117,7 +117,7 @@ public class WifiJoinTest {
             int asked;
             public String security(String ssid) { return ++asked < 10 ? null : Wifi.LOGIN; }
         };
-        WifiJoin j = new WifiJoin(slow, "Student-5G", "ABC1", "pw", 0);
+        WifiJoin j = new WifiJoin(slow, "Student-5G", "ABC1", "pw", false, 0);
         State s = State.WORKING;
         for (long t = 0; t <= 60000 && s == State.WORKING; t += 500) s = j.next(t);
         assertEquals(State.JOINED, s);
@@ -136,7 +136,7 @@ public class WifiJoinTest {
 
     WifiJoin asked() {
         w.canSave = true; w.allowed = false; w.security = Wifi.LOGIN;
-        WifiJoin j = new WifiJoin(w, "Student-5G", "ABC1", "pw", 0);
+        WifiJoin j = new WifiJoin(w, "Student-5G", "ABC1", "pw", false, 0);
         State s = State.WORKING;
         for (long t = 0; t <= 5000 && s == State.WORKING; t += 500) s = j.next(t);
         assertEquals(State.SAVE, s);
@@ -172,8 +172,8 @@ public class WifiJoinTest {
         w.saved.add(4); w.connected = "Student-5G";
         WifiJoin j = asked();
         j.answered(true, 6000);
-        assertEquals(State.WORKING, j.next(10000));
-        assertEquals(State.JOINED, j.next(16500));
+        assertEquals(State.WORKING, j.next(11000));
+        assertEquals(State.JOINED, j.next(12500));
     }
     @Test public void saysSoWhenThePersonDoesNotSave() {
         WifiJoin j = asked();
@@ -187,5 +187,45 @@ public class WifiJoinTest {
         assertEquals(State.WORKING, j.next(40000));
         assertEquals(State.CHECK_LOGIN, j.next(46500));
         assertTrue("the phone owns this one, so the app leaves it alone", w.log.isEmpty());
+    }
+
+    // Speed
+
+    @Test public void staysConnectedWhenThisAccountIsAlreadyOn() {
+        w.saved.add(4); w.connected = "Student-5G";
+        assertEquals(State.JOINED, new WifiJoin(w, "Student-5G", "ABC1", "pw", true, 0).next(0));
+        assertTrue("nothing is forgotten, saved or asked", w.log.isEmpty());
+    }
+    @Test public void joinsAgainWhenThisAccountWasOnButTheConnectionIsGone() {
+        WifiJoin j = new WifiJoin(w, "Student-5G", "ABC1", "pw", true, 0);
+        j.next(0);
+        assertEquals(State.JOINED, j.next(250));
+        assertEquals(Arrays.asList("add Student-5G", "connect 9"), w.log);
+    }
+    @Test public void givesTheConnectionAMomentToShowUpButNotForever() {
+        w.saved.add(4); w.connected = "Student-5G"; w.network = false;
+        WifiJoin j = new WifiJoin(w, "Student-5G", "ABC1", "pw", true, 0);
+        assertEquals(State.WORKING, j.next(1000));
+        assertTrue(w.log.isEmpty());
+        j.next(2500);
+        assertEquals("forget 4", w.log.get(0));
+    }
+    @Test public void asksToSaveAtOnce() {
+        w.canSave = true; w.allowed = false; w.saved.add(4); w.connected = "Student-5G";
+        assertEquals(State.SAVE, new WifiJoin(w, "Student-5G", "ABC1", "pw", false, 0).next(0));
+    }
+    @Test public void doesNotWaitToLeaveANetworkItDidNotForget() {
+        w.canSave = true; w.allowed = false; w.connected = "Student-5G"; // the phone may not list what it saved itself
+        assertEquals(State.SAVE, new WifiJoin(w, "Student-5G", "ABC1", "pw", false, 0).next(0));
+    }
+    @Test public void anExistingConnectionReportedLateIsNotTheNewOne() {
+        w.canSave = true; w.allowed = false; w.saved.add(4); w.connected = "Student-5G";
+        w.network = false; w.connections = 0; // Android tells the app about the live connection only after a moment
+        WifiJoin j = new WifiJoin(w, "Student-5G", "ABC1", "pw", false, 0);
+        assertEquals(State.WORKING, j.next(0));
+        w.network = true; w.connections = 1;
+        assertEquals(State.SAVE, j.next(250));
+        j.answered(true, 3000);
+        assertEquals("still the account before", State.WORKING, j.next(4000));
     }
 }

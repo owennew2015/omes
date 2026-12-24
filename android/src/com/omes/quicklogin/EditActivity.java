@@ -105,6 +105,7 @@ public class EditActivity extends Activity {
     private void store() {
         try {
             Vault.save(this, accounts);
+            LoginActivity.rememberJoined(this, null); // the login may have changed, so join again next time
             finish();
         } catch (Exception e) {
             Toast.makeText(this, R.string.save_failed, Toast.LENGTH_LONG).show();

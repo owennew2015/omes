@@ -4,6 +4,7 @@ import android.Manifest;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.ActivityNotFoundException;
+import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -22,6 +23,7 @@ import android.webkit.SslErrorHandler;
 import android.webkit.ValueCallback;
 import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebStorage;
 import android.webkit.WebView;
@@ -29,6 +31,7 @@ import android.webkit.WebViewClient;
 import android.widget.Button;
 import android.widget.TextView;
 import android.widget.Toast;
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
@@ -44,7 +47,7 @@ import org.json.JSONObject;
 public class LoginActivity extends Activity {
     private enum Stage { JOIN, WIFI_PAGE, ACAD, DONE, STOPPED }
 
-    private static final int TICK = 500, SAVE = 2;
+    private static final int TICK = 250, SAVE = 2;
     private final Handler handler = new Handler();
     private final Set<String> trusted = new HashSet<String>();
 
@@ -59,7 +62,7 @@ public class LoginActivity extends Activity {
     private SignIn signIn;
     private Arrival arrival;
     private Network network;
-    private boolean cleared, checking, pageOpened, loading, scriptBusy, retryOnReturn;
+    private boolean cleared, checking, pageOpened, loading, scriptBusy, retryOnReturn, failed, frontPageTried;
     private long checkedAt, checkingSince, scriptSince, untrustedAt;
     private int loadErrors;
     private String askingAbout, untrustedCertificate;
@@ -86,7 +89,7 @@ public class LoginActivity extends Activity {
             return;
         }
         ((TextView) findViewById(R.id.title)).setText(account.name);
-        trusted.addAll(prefs().getStringSet("trusted", new HashSet<String>()));
+        trusted.addAll(prefs(this).getStringSet("trusted", new HashSet<String>()));
         pageScript = readPageScript();
         setUpWeb();
         start();
@@ -168,7 +171,8 @@ public class LoginActivity extends Activity {
         wifi = null;
         if (first == Stage.JOIN) {
             wifi = new PhoneWifi(this);
-            join = new WifiJoin(wifi, BuildInfo.SSID, account.studentId, account.password, SystemClock.elapsedRealtime());
+            join = new WifiJoin(wifi, BuildInfo.SSID, account.studentId, account.password,
+                    !failed && account.id.equals(prefs(this).getString("joined", null)), SystemClock.elapsedRealtime());
             mark(R.id.step_join, R.string.step_join, '>');
             mark(R.id.step_wifi, R.string.step_wifi, ' ');
             mark(R.id.step_acad, R.string.step_acad, ' ');
@@ -198,6 +202,7 @@ public class LoginActivity extends Activity {
         switch (state) {
             case WORKING: return;
             case JOINED:
+                rememberJoined(this, account.id);
                 if (!cleared) return;
                 network = wifi.network();
                 if (network == null) return;
@@ -211,6 +216,7 @@ public class LoginActivity extends Activity {
                 problem(getString(R.string.turn_on_location), R.string.location_settings, new Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS));
                 return;
             case SAVE:
+                rememberJoined(this, null);
                 message(getString(R.string.tap_save));
                 try {
                     startActivityForResult(wifi.saveQuestion(BuildInfo.SSID, join.needsLogin() ? account.studentId : null,
@@ -251,6 +257,7 @@ public class LoginActivity extends Activity {
         signIn = new SignIn(new HostPolicy(trusted), now);
         pageOpened = checking = loading = scriptBusy = false;
         checkedAt = loadErrors = 0;
+        frontPageTried = false;
         arrival = null;
         askingAbout = untrustedCertificate = null;
     }
@@ -265,7 +272,7 @@ public class LoginActivity extends Activity {
 
     /** Asks for a tiny page that answers 204 on the real internet; a sign-in page answers anything else. */
     private void checkOnline(long now) {
-        if (checking && now - checkingSince < 15000 || now - checkedAt < 2000) return;
+        if (checking && now - checkingSince < 15000 || now - checkedAt < 700) return;
         checking = true;
         checkingSince = now;
         final int thisRun = run;
@@ -449,6 +456,22 @@ public class LoginActivity extends Activity {
                 }, 2000);
             }
 
+            /**
+             * acad's phone page won't show anything until a script from another company's server arrives, and stays
+             * white when that server doesn't answer. The page works without it, so it gets an empty one at once.
+             */
+            @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest request) {
+                if (!"as.alipayobjects.com".equals(request.getUrl().getHost())) return null;
+                return new WebResourceResponse("text/javascript", "utf-8", new ByteArrayInputStream(new byte[0]));
+            }
+
+            /** If acad ever moves its go-to-login address, start from its front page, which finds the way itself. */
+            @Override public void onReceivedHttpError(WebView v, WebResourceRequest request, WebResourceResponse answer) {
+                if (!request.isForMainFrame() || stage != Stage.ACAD || frontPageTried) return;
+                frontPageTried = true;
+                web.loadUrl(BuildInfo.ACAD_ORIGIN + "/");
+            }
+
             @Override public void onReceivedSslError(WebView v, SslErrorHandler ssl, SslError error) {
                 ssl.cancel();
                 untrustedCertificate = Uri.parse(error.getUrl()).getHost();
@@ -495,7 +518,7 @@ public class LoginActivity extends Activity {
         button(R.id.first, R.string.use_here, new Runnable() {
             @Override public void run() {
                 trusted.add(origin);
-                prefs().edit().putStringSet("trusted", new HashSet<String>(trusted)).apply();
+                prefs(LoginActivity.this).edit().putStringSet("trusted", new HashSet<String>(trusted)).apply();
             }
         });
         button(R.id.second, R.string.stop, new Runnable() {
@@ -509,6 +532,7 @@ public class LoginActivity extends Activity {
     private void problem(String text, int settingsLabel, final Intent settings) {
         Stage at = stage;
         stage = Stage.STOPPED;
+        failed = true; // so trying again starts from the beginning
         hideMessage();
         if (at == Stage.JOIN) mark(R.id.step_join, R.string.step_join, '!');
         if (at == Stage.WIFI_PAGE) mark(R.id.step_wifi, R.string.step_wifi, '!');
@@ -516,7 +540,8 @@ public class LoginActivity extends Activity {
         String url = web.getUrl();
         if ((at == Stage.WIFI_PAGE || at == Stage.ACAD) && url != null && url.startsWith("http")) {
             Uri u = Uri.parse(url);
-            text += "\n" + getString(R.string.address, u.getScheme() + "://" + u.getEncodedAuthority() + u.getPath());
+            text += "\n" + getString(R.string.address, u.getScheme() + "://" + u.getEncodedAuthority() + u.getPath())
+                    + " (" + web.getProgress() + "%)";
         }
         message(text);
         Runnable again = new Runnable() {
@@ -544,5 +569,8 @@ public class LoginActivity extends Activity {
         }
     }
 
-    private SharedPreferences prefs() { return getSharedPreferences("settings", MODE_PRIVATE); }
+    /** Notes which account the phone is on Student-5G with, or null when that is no longer sure. */
+    static void rememberJoined(Context c, String id) { prefs(c).edit().putString("joined", id).apply(); }
+
+    private static SharedPreferences prefs(Context c) { return c.getSharedPreferences("settings", MODE_PRIVATE); }
 }

@@ -15,20 +15,33 @@ final class WifiJoin {
 
     private final Wifi wifi;
     private final String ssid, user, password;
+    private final boolean already;
     private Step step = Step.TURN_ON;
     private long since;
-    private boolean askedOn, retried, login, asked, declined;
+    private boolean askedOn, retried, login, asked, declined, forgot;
     private int id, connectionsBefore;
 
-    WifiJoin(Wifi wifi, String ssid, String user, String password, long now) {
+    /** @param already true when this account is the one the phone last joined with, so a live connection can stay */
+    WifiJoin(Wifi wifi, String ssid, String user, String password, boolean already, long now) {
         this.wifi = wifi;
         this.ssid = ssid;
         this.user = user;
         this.password = password;
+        this.already = already;
         this.since = now;
     }
 
     State next(long now) {
+        Step before;
+        State state;
+        do {
+            before = step;
+            state = look(now);
+        } while (state == State.WORKING && step != before && step != Step.JOIN); // joining needs a moment to begin
+        return state;
+    }
+
+    private State look(long now) {
         switch (step) {
             case TURN_ON:
                 if (!wifi.locationOn()) return State.TURN_ON_LOCATION;
@@ -36,6 +49,11 @@ final class WifiJoin {
                     if (!askedOn) wifi.turnOn();
                     askedOn = true;
                     return now - since > 10000 ? State.TURN_ON_WIFI : State.WORKING;
+                }
+                if (ssid.equals(wifi.connectedTo())) {
+                    // Android reports a live connection a moment late. Without waiting, it would look like a new one.
+                    if (!wifi.hasNetwork() && now - since < 2000) return State.WORKING;
+                    if (already && wifi.hasNetwork()) return State.JOINED;
                 }
                 return go(Step.LOOK, now);
             case LOOK:
@@ -49,10 +67,11 @@ final class WifiJoin {
                 // Android 12 and newer list one saved network twice, under the same id.
                 for (int saved : new HashSet<Integer>(wifi.saved(ssid))) {
                     if (!wifi.forget(saved)) return refused(wifi.allowed() ? State.FORGET_BY_HAND : State.BLOCKED, now);
+                    forgot = true;
                 }
                 return go(Step.LEAVE, now);
             case LEAVE:
-                if (ssid.equals(wifi.connectedTo()) && now - since < 6000) return State.WORKING;
+                if (forgot && ssid.equals(wifi.connectedTo()) && now - since < 6000) return State.WORKING;
                 id = wifi.add(ssid, login ? user : null, login ? password : null);
                 if (id < 0) return refused(State.BLOCKED, now); // nothing is saved any more, so forgetting by hand can't help
                 wifi.connect(id);
@@ -64,7 +83,7 @@ final class WifiJoin {
                 boolean on = ssid.equals(wifi.connectedTo());
                 // Right after saving, the phone can still be connected with the account before this one. If that
                 // connection lasts, the login didn't change and there is nothing to wait for.
-                boolean settled = !asked || wifi.connections() != connectionsBefore || now - since > 10000;
+                boolean settled = !asked || wifi.connections() != connectionsBefore || now - since > 6000;
                 if (on && wifi.hasNetwork() && settled) return State.JOINED;
                 // Android reports "wrong password" even for joins that then succeed, so only the clock decides.
                 if (now - since > 40000) {

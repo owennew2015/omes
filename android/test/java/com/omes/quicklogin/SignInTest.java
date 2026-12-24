@@ -58,8 +58,8 @@ public class SignInTest {
         assertEquals(Act.ASK, s.next(300000, portal));
     }
     @Test public void timesOutWhenNoLoginFormAppears() {
-        assertEquals(Act.WAIT, s.next(44000, noForm(CAS)));
-        assertEquals(Act.TIMEOUT, s.next(45001, noForm(CAS)));
+        assertEquals(Act.WAIT, s.next(29000, noForm(CAS)));
+        assertEquals(Act.TIMEOUT, s.next(30001, noForm(CAS)));
     }
     @Test public void needsPersonWhenSomethingElseAppearsAfterPressing() {
         s.next(0, form(CAS, true, false, false, "")); s.filled(0); s.pressed(0);

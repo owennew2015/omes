@@ -5,7 +5,7 @@ package com.omes.quicklogin;
  * sending people to the login page, so being on acad only counts after a detour, and only if it lasts.
  */
 final class Arrival {
-    private static final int LOOKS = 6; // three seconds
+    private static final int LOOKS = 6; // a second and a half
     private final String home;
     private boolean detoured;
     private int looks;
