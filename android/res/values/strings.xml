@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Quick Login</string>
+    <string name="intro">Tap a name to sign in to Student-5G, then acad.</string>
+    <string name="empty">No accounts yet. Add one to start.</string>
+    <string name="unreadable">Your saved accounts can\'t be opened on this phone any more. Please add them again.</string>
+    <string name="add">Add account</string>
+    <string name="edit">Edit</string>
+    <string name="edit_account">Edit account</string>
+    <string name="edit_for">Edit %1$s</string>
+    <string name="name">Name</string>
+    <string name="name_hint">For example: Me</string>
+    <string name="student_id">Student ID</string>
+    <string name="password">Password</string>
+    <string name="different">acad uses a different password</string>
+    <string name="acad_password">acad password</string>
+    <string name="show">Show passwords</string>
+    <string name="stored">Saved encrypted on this phone only.</string>
+    <string name="save">Save</string>
+    <string name="delete">Delete account</string>
+    <string name="delete_title">Delete %1$s?</string>
+    <string name="delete_yes">Delete</string>
+    <string name="cancel">Cancel</string>
+    <string name="required">Fill this in</string>
+    <string name="save_failed">Couldn\'t save the account. Please try again.</string>
+
+    <string name="step_join">Join Student-5G</string>
+    <string name="step_wifi">Sign in to the Wi-Fi</string>
+    <string name="step_acad">Sign in to acad</string>
+    <string name="already">Already signed in to the Wi-Fi</string>
+    <string name="skipped">Wi-Fi skipped</string>
+
+    <string name="again">Try again</string>
+    <string name="without_wifi">Open acad without the Wi-Fi</string>
+    <string name="wifi_settings">Open Wi-Fi settings</string>
+    <string name="location_settings">Open location settings</string>
+    <string name="app_settings">Open app settings</string>
+    <string name="use_here">Use my login here</string>
+    <string name="stop">Stop</string>
+    <string name="allow">Continue</string>
+
+    <string name="why_location">Android only lets an app see Wi-Fi names if it has location access. Choose \"Precise\" and \"While using the app\". Quick Login never reads where you are.</string>
+    <string name="no_permission">Quick Login needs precise location access to find Student-5G. Turn it on under Permissions, then try again.</string>
+    <string name="turn_on_location">Turn on Location so the app can see Student-5G, then try again.</string>
+    <string name="turn_on_wifi">Turn on Wi-Fi, then try again.</string>
+    <string name="forget_by_hand">One-time step: your phone already has Student-5G saved, and Android only lets you remove it. In Wi-Fi settings, press and hold Student-5G (or tap its gear), choose Forget, then come back and try again.</string>
+    <string name="not_found">Student-5G isn\'t in range here.</string>
+    <string name="not_open">Student-5G is asking for a password before joining, which this app doesn\'t support yet.</string>
+    <string name="join_failed">Student-5G is in range but the phone couldn\'t join it.</string>
+    <string name="ask_address">This sign-in page is at an address the app doesn\'t know:\n%1$s\n\nOnly continue if this is the usual page you see.</string>
+    <string name="ask_plain">\n\nIt isn\'t encrypted, so others on the Wi-Fi could see your password.</string>
+    <string name="rejected">The page said: %1$s</string>
+    <string name="needs_person">Please finish signing in on the page below.</string>
+    <string name="wifi_timeout">The Wi-Fi sign-in page didn\'t appear.</string>
+    <string name="acad_timeout">The acad login page didn\'t appear.</string>
+    <string name="bad_certificate">%1$s has a security certificate this phone doesn\'t trust, so your password was not entered.</string>
+    <string name="page_failed">The page didn\'t open (%1$s).</string>
+    <string name="address">Page: %1$s</string>
+    <string name="no_downloads">Downloads don\'t work in this app yet. Use your browser for this file.</string>
+</resources>

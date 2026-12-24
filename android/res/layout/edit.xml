@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:fitsSystemWindows="true">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="20dp">
+        <TextView android:id="@+id/title" style="@style/Title" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/add" />
+        <TextView style="@style/Label" android:layout_width="match_parent" android:layout_height="wrap_content" android:labelFor="@+id/name" android:text="@string/name" />
+        <EditText android:id="@+id/name" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp"
+            android:hint="@string/name_hint" android:imeOptions="actionNext" android:inputType="textCapWords" android:maxLength="40" />
+        <TextView style="@style/Label" android:layout_width="match_parent" android:layout_height="wrap_content" android:labelFor="@+id/student_id" android:text="@string/student_id" />
+        <EditText android:id="@+id/student_id" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp"
+            android:imeOptions="actionNext" android:inputType="textCapCharacters|textNoSuggestions" />
+        <TextView style="@style/Label" android:layout_width="match_parent" android:layout_height="wrap_content" android:labelFor="@+id/password" android:text="@string/password" />
+        <EditText android:id="@+id/password" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" android:inputType="textPassword" />
+        <CheckBox android:id="@+id/different" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp"
+            android:minHeight="48dp" android:text="@string/different" android:textColor="@color/text" />
+        <LinearLayout android:id="@+id/other" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone">
+            <TextView style="@style/Label" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="0dp" android:labelFor="@+id/acad_password" android:text="@string/acad_password" />
+            <EditText android:id="@+id/acad_password" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" android:inputType="textPassword" />
+        </LinearLayout>
+        <CheckBox android:id="@+id/show" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" android:text="@string/show" android:textColor="@color/text" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="@string/stored" android:textColor="@color/muted" android:textSize="14sp" />
+        <Button android:id="@+id/save" style="@style/Main" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="20dp" android:text="@string/save" />
+        <Button android:id="@+id/delete" style="@style/Quiet" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp"
+            android:text="@string/delete" android:textColor="@color/problem" android:visibility="gone" />
+    </LinearLayout>
+</ScrollView>
