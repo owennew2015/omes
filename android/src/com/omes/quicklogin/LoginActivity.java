@@ -55,10 +55,11 @@ public class LoginActivity extends Activity {
     private int run; // goes up with every attempt, so answers belonging to an old attempt are ignored
     private WifiJoin join;
     private SignIn signIn;
+    private Arrival arrival;
     private Network network;
     private boolean cleared, checking, portalShown, loading, scriptBusy;
     private long checkedAt, checkingSince, scriptSince, untrustedAt;
-    private int loadErrors, settledTicks;
+    private int loadErrors;
     private String askingAbout, untrustedCertificate;
 
     private final Runnable ticker = new Runnable() {
@@ -212,7 +213,8 @@ public class LoginActivity extends Activity {
         stage = next;
         signIn = new SignIn(new HostPolicy(trusted), now);
         portalShown = checking = loading = scriptBusy = false;
-        checkedAt = loadErrors = settledTicks = 0;
+        checkedAt = loadErrors = 0;
+        arrival = new Arrival(BuildInfo.ACAD_ORIGIN);
         askingAbout = untrustedCertificate = null;
     }
 
@@ -279,11 +281,10 @@ public class LoginActivity extends Activity {
     }
 
     private void decide(long now, Page page) {
-        if (stage == Stage.ACAD && !loading && page != null && !page.login && BuildInfo.ACAD_ORIGIN.equals(page.origin)) {
-            if (++settledTicks >= 3) finished();
+        if (stage == Stage.ACAD && arrival.look(page, loading)) {
+            finished();
             return;
         }
-        settledTicks = 0;
         if (page != null && page.login) untrustedCertificate = null; // it was only some small part of the page
         if (untrustedCertificate != null && now - untrustedAt > 8000) {
             problem(getString(R.string.bad_certificate, untrustedCertificate));
@@ -374,7 +375,14 @@ public class LoginActivity extends Activity {
             }
         });
         web.setWebViewClient(new WebViewClient() {
-            @Override public void onPageStarted(WebView v, String url, android.graphics.Bitmap icon) { loading = true; }
+            @Override public void onPageStarted(WebView v, String url, android.graphics.Bitmap icon) {
+                loading = true;
+                if (arrival != null) arrival.visited(url);
+            }
+            @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest request) {
+                if (arrival != null && request.isForMainFrame()) arrival.visited(request.getUrl().toString());
+                return false;
+            }
             @Override public void onPageFinished(WebView v, String url) { loading = false; }
 
             @Override public void onReceivedError(WebView v, WebResourceRequest request, WebResourceError error) {
