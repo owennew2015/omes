@@ -1,5 +1,7 @@
 package com.omes.quicklogin;
 
+import java.util.HashSet;
+
 /** Forgets one Wi-Fi network, adds it again and joins it. Call next() a few times a second. */
 final class WifiJoin {
     enum State {
@@ -40,7 +42,8 @@ final class WifiJoin {
                 if (!login && !security.equals(Wifi.OPEN)) return State.UNSUPPORTED;
                 return go(Step.FORGET, now);
             case FORGET:
-                for (int saved : wifi.saved(ssid)) if (!wifi.forget(saved)) return State.FORGET_BY_HAND;
+                // Android 12 and newer list one saved network twice, under the same id.
+                for (int saved : new HashSet<Integer>(wifi.saved(ssid))) if (!wifi.forget(saved)) return State.FORGET_BY_HAND;
                 return go(Step.LEAVE, now);
             case LEAVE:
                 if (ssid.equals(wifi.connectedTo()) && now - since < 6000) return State.WORKING;

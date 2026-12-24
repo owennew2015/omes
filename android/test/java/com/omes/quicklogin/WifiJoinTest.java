@@ -17,8 +17,8 @@ public class WifiJoinTest {
         public List<Integer> saved(String ssid) { return new ArrayList<Integer>(saved); }
         public boolean forget(int id) {
             log.add("forget " + id);
-            if (!ownsSaved) return false;
-            saved.remove((Integer) id); connected = null; return true;
+            if (!ownsSaved || !saved.removeAll(Collections.singleton(id))) return false;
+            connected = null; return true;
         }
         public String connectedTo() { return connected; }
         public String security(String ssid) { return inRange ? security : null; }
@@ -41,6 +41,11 @@ public class WifiJoinTest {
 
     @Test public void forgetsThenAddsThenJoins() {
         w.saved.add(4); w.connected = "Student-5G";
+        assertEquals(State.JOINED, run(60));
+        assertEquals(Arrays.asList("forget 4", "add Student-5G", "connect 9"), w.log);
+    }
+    @Test public void forgetsOnceWhenAndroidListsTheSameNetworkTwice() { // Android 12 and newer: once for WPA2, once for WPA3
+        w.saved.add(4); w.saved.add(4); w.connected = "Student-5G";
         assertEquals(State.JOINED, run(60));
         assertEquals(Arrays.asList("forget 4", "add Student-5G", "connect 9"), w.log);
     }
