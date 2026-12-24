@@ -40,10 +40,10 @@
     <string name="allow">Continue</string>
 
     <string name="why_location">Android only lets an app see Wi-Fi names if it has location access. Choose \"Precise\" and \"While using the app\". Quick Login never reads where you are.</string>
-    <string name="no_permission">Quick Login needs precise location access to find Student-5G. Turn it on under Permissions, then try again.</string>
-    <string name="turn_on_location">Turn on Location so the app can see Student-5G, then try again.</string>
-    <string name="turn_on_wifi">Turn on Wi-Fi, then try again.</string>
-    <string name="forget_by_hand">One-time step: your phone already has Student-5G saved, and Android only lets you remove it. In Wi-Fi settings, press and hold Student-5G (or tap its gear), choose Forget, then come back and try again.</string>
+    <string name="no_permission">Quick Login needs precise location access to find Student-5G. Turn it on under Permissions, then come back here.</string>
+    <string name="turn_on_location">Turn on Location so the app can see Student-5G, then come back here.</string>
+    <string name="turn_on_wifi">Turn on Wi-Fi, then come back here.</string>
+    <string name="forget_by_hand">One-time step: your phone already has Student-5G saved, and Android only lets you remove it. In Wi-Fi settings, press and hold Student-5G (or tap its gear), choose Forget, then come back here.</string>
     <string name="not_found">Student-5G isn\'t in range here.</string>
     <string name="not_open">Student-5G is asking for a password before joining, which this app doesn\'t support yet.</string>
     <string name="join_failed">Student-5G is in range but the phone couldn\'t join it.</string>

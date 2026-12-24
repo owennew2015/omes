@@ -57,7 +57,7 @@ public class LoginActivity extends Activity {
     private SignIn signIn;
     private Arrival arrival;
     private Network network;
-    private boolean cleared, checking, pageOpened, loading, scriptBusy;
+    private boolean cleared, checking, pageOpened, loading, scriptBusy, retryOnReturn;
     private long checkedAt, checkingSince, scriptSince, untrustedAt;
     private int loadErrors;
     private String askingAbout, untrustedCertificate;
@@ -87,6 +87,13 @@ public class LoginActivity extends Activity {
         trusted.addAll(prefs().getStringSet("trusted", new HashSet<String>()));
         pageScript = readPageScript();
         setUpWeb();
+        start();
+    }
+
+    @Override protected void onResume() {
+        super.onResume();
+        if (!retryOnReturn) return;
+        retryOnReturn = false; // back from settings, where the person was fixing what stopped us
         start();
     }
 
@@ -483,7 +490,10 @@ public class LoginActivity extends Activity {
         };
         if (settings != null) {
             button(R.id.first, settingsLabel, new Runnable() {
-                @Override public void run() { startActivity(settings); }
+                @Override public void run() {
+                    retryOnReturn = true;
+                    startActivity(settings);
+                }
             });
             button(R.id.second, R.string.again, again);
         } else {
