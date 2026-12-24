@@ -16,7 +16,7 @@ twice, every time. One tap on an account name should do both.
 - Login is pressed at most once per page per tap. The site adds a verification question after a few
   wrong tries, so there are no automatic retries. Verification questions, codes and password-change
   pages are left for the person to complete.
-- Details are filled in automatically only on `https://cas.xmu.edu.my`. Any other address is shown to
+- Details are filled in automatically only on `https://cas.xmu.edu.my` and `https://acad.xmu.edu.my`. Any other address is shown to
   the person first and used only after they allow it (then remembered). An open network called
   "Student-5G" can be faked by anyone, so this matters.
 - Cookies and site storage are cleared at the start of each tap, so accounts never mix.

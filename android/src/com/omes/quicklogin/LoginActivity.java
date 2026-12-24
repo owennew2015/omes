@@ -57,7 +57,7 @@ public class LoginActivity extends Activity {
     private SignIn signIn;
     private Arrival arrival;
     private Network network;
-    private boolean cleared, checking, portalShown, loading, scriptBusy;
+    private boolean cleared, checking, pageOpened, loading, scriptBusy;
     private long checkedAt, checkingSince, scriptSince, untrustedAt;
     private int loadErrors;
     private String askingAbout, untrustedCertificate;
@@ -173,13 +173,9 @@ public class LoginActivity extends Activity {
         if (stage == Stage.JOIN) joinTick(now);
         else if (stage == Stage.WIFI_PAGE) {
             checkOnline(now);
-            if (portalShown) inspect(now);
+            if (pageOpened) inspect(now);
             else if (signIn.next(now, null) == SignIn.Act.TIMEOUT) problem(getString(R.string.wifi_timeout));
         } else if (stage == Stage.ACAD && cleared) {
-            if (!portalShown) {
-                portalShown = true;
-                web.loadUrl(BuildInfo.ACAD);
-            }
             inspect(now);
         }
     }
@@ -212,9 +208,9 @@ public class LoginActivity extends Activity {
     private void newPage(Stage next, long now) {
         stage = next;
         signIn = new SignIn(new HostPolicy(trusted), now);
-        portalShown = checking = loading = scriptBusy = false;
+        pageOpened = checking = loading = scriptBusy = false;
         checkedAt = loadErrors = 0;
-        arrival = new Arrival(BuildInfo.ACAD_ORIGIN);
+        arrival = null;
         askingAbout = untrustedCertificate = null;
     }
 
@@ -222,6 +218,8 @@ public class LoginActivity extends Activity {
         hideMessage();
         mark(R.id.step_acad, R.string.step_acad, '>');
         newPage(Stage.ACAD, SystemClock.elapsedRealtime());
+        web.stopLoading();
+        web.loadUrl("about:blank");
     }
 
     /** Asks for a tiny page that answers 204 on the real internet; a sign-in page answers anything else. */
@@ -258,10 +256,10 @@ public class LoginActivity extends Activity {
         if (stage != Stage.WIFI_PAGE || code == 0) return;
         if (code == 204) {
             wifi.signedIn(network);
-            mark(R.id.step_wifi, portalShown ? R.string.step_wifi : R.string.already, 'v');
+            mark(R.id.step_wifi, pageOpened ? R.string.step_wifi : R.string.already, 'v');
             openAcad();
-        } else if (!portalShown) {
-            portalShown = true;
+        } else if (!pageOpened) {
+            pageOpened = true;
             web.setVisibility(View.VISIBLE);
             web.loadUrl(BuildInfo.CHECK); // the Wi-Fi redirects this to its own sign-in page
         }
@@ -281,6 +279,16 @@ public class LoginActivity extends Activity {
     }
 
     private void decide(long now, Page page) {
+        if (stage == Stage.ACAD && !pageOpened) {
+            // openAcad() blanked the page. Wait until that has really happened, so nothing below can
+            // act on the Wi-Fi page we just left.
+            if (page != null && "null".equals(page.origin)) {
+                pageOpened = true;
+                arrival = new Arrival(BuildInfo.ACAD_ORIGIN);
+                web.loadUrl(BuildInfo.ACAD);
+            }
+            return;
+        }
         if (stage == Stage.ACAD && arrival.look(page, loading)) {
             finished();
             return;

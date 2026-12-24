@@ -26,7 +26,11 @@ final class PhoneWifi implements Wifi {
 
     private final ConnectivityManager.NetworkCallback watcher = new ConnectivityManager.NetworkCallback() {
         @Override public void onAvailable(Network n) { network = n; }
-        @Override public void onLost(Network n) { if (n.equals(network)) network = null; }
+        @Override public void onLost(Network n) {
+            if (!n.equals(network)) return;
+            network = null;
+            useForApp(null); // fall back to mobile data instead of a dead connection
+        }
     };
 
     PhoneWifi(Context context) {
