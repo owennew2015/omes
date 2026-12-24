@@ -45,7 +45,7 @@ import org.json.JSONObject;
 
 /** One tap's worth of work: rejoin the Wi-Fi, sign in to it, sign in to acad, then show acad. */
 public class LoginActivity extends Activity {
-    private enum Stage { JOIN, WIFI_PAGE, BROWSER, ACAD, DONE, STOPPED }
+    private enum Stage { JOIN, WIFI_PAGE, SETTLE, ACAD, DONE, STOPPED }
 
     private static final int TICK = 250, SAVE = 2;
     private final Handler handler = new Handler();
@@ -63,7 +63,7 @@ public class LoginActivity extends Activity {
     private Arrival arrival;
     private Network network;
     private boolean cleared, checking, pageOpened, loading, scriptBusy, retryOnReturn, failed, frontPageTried;
-    private long checkedAt, checkingSince, scriptSince, untrustedAt, browserSince;
+    private long checkedAt, checkingSince, scriptSince, untrustedAt, settlingSince;
     private int loadErrors;
     private String askingAbout, untrustedCertificate;
 
@@ -191,9 +191,13 @@ public class LoginActivity extends Activity {
             checkOnline(now);
             if (pageOpened) inspect(now);
             else if (signIn.next(now, null) == SignIn.Act.TIMEOUT) problem(getString(R.string.wifi_timeout));
-        } else if (stage == Stage.BROWSER) {
-            // Until the phone itself has moved over to the Wi-Fi, the browser's page could be cut off halfway.
-            if (wifi == null || wifi.isPhonesDefault(network) || now - browserSince > 5000) openBrowser();
+        } else if (stage == Stage.SETTLE) {
+            // Use the phone's normal connection, like a browser does, once the phone itself has moved to the Wi-Fi.
+            // Tying the app to the Wi-Fi early made the owner's phone cut acad off (ERR_CONNECTION_ABORTED).
+            if (wifi == null || wifi.isPhonesDefault(network) || now - settlingSince > 5000) {
+                if (wifi != null) wifi.useForApp(null);
+                openAcadHere();
+            }
         } else if (stage == Stage.ACAD && cleared) {
             inspect(now);
         }
@@ -209,7 +213,6 @@ public class LoginActivity extends Activity {
                 if (!cleared) return;
                 network = wifi.network();
                 if (network == null) return;
-                wifi.useForApp(network);
                 mark(R.id.step_join, R.string.step_join, 'v');
                 mark(R.id.step_wifi, R.string.step_wifi, '>');
                 newPage(Stage.WIFI_PAGE, now);
@@ -257,7 +260,7 @@ public class LoginActivity extends Activity {
 
     private void newPage(Stage next, long now) {
         stage = next;
-        signIn = new SignIn(new HostPolicy(trusted), now);
+        signIn = new SignIn(new HostPolicy(trusted), now, next == Stage.ACAD ? 15000 : 30000);
         pageOpened = checking = loading = scriptBusy = false;
         checkedAt = loadErrors = 0;
         frontPageTried = false;
@@ -265,22 +268,22 @@ public class LoginActivity extends Activity {
         askingAbout = untrustedCertificate = null;
     }
 
-    /** Hands acad to the phone's own browser, which keeps its own logins and connection. */
     private void openAcad() {
         hideMessage();
         mark(R.id.step_acad, R.string.step_acad, '>');
-        stage = Stage.BROWSER;
-        browserSince = SystemClock.elapsedRealtime();
+        stage = Stage.SETTLE;
+        settlingSince = SystemClock.elapsedRealtime();
     }
 
-    private void openBrowser() {
-        if (wifi != null) wifi.useForApp(null);
+    /** When acad won't open in the app, the phone's own browser takes over; the person signs in there. */
+    private void openBrowser(String why) {
         try {
             startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(BuildInfo.ACAD)));
+            Toast.makeText(this, getString(R.string.in_browser, why), Toast.LENGTH_LONG).show();
             stage = Stage.DONE;
             finish(); // so Back in the browser returns to the list of accounts
         } catch (ActivityNotFoundException e) {
-            openAcadHere(); // a phone without a browser
+            problem(getString(R.string.page_failed, why));
         }
     }
 
@@ -331,6 +334,7 @@ public class LoginActivity extends Activity {
         } else if (!pageOpened) {
             pageOpened = true;
             web.setVisibility(View.VISIBLE);
+            wifi.useForApp(network); // the phone avoids a Wi-Fi without internet, but its sign-in page is only there
             web.loadUrl(BuildInfo.CHECK); // the Wi-Fi redirects this to its own sign-in page
         }
     }
@@ -388,7 +392,10 @@ public class LoginActivity extends Activity {
             case ASK: askAbout(page.origin); return;
             case REJECTED: problem(getString(R.string.rejected, page == null ? "" : page.error)); return;
             case NEEDS_PERSON: message(getString(R.string.needs_person)); return;
-            case TIMEOUT: problem(getString(stage == Stage.ACAD ? R.string.acad_timeout : R.string.wifi_timeout)); return;
+            case TIMEOUT:
+                if (stage == Stage.ACAD) openBrowser(web.getProgress() + "%");
+                else problem(getString(R.string.wifi_timeout));
+                return;
             default:
         }
     }
@@ -465,6 +472,10 @@ public class LoginActivity extends Activity {
 
             @Override public void onReceivedError(WebView v, WebResourceRequest request, WebResourceError error) {
                 if (!request.isForMainFrame() || (stage != Stage.WIFI_PAGE && stage != Stage.ACAD)) return;
+                if (stage == Stage.ACAD) {
+                    openBrowser(String.valueOf(error.getDescription()));
+                    return;
+                }
                 if (++loadErrors > 3) {
                     problem(getString(R.string.page_failed, error.getDescription()));
                     return;
@@ -473,7 +484,7 @@ public class LoginActivity extends Activity {
                 final Stage at = stage;
                 handler.postDelayed(new Runnable() {
                     @Override public void run() {
-                        if (thisRun == LoginActivity.this.run && stage == at) web.loadUrl(at == Stage.ACAD ? BuildInfo.ACAD : BuildInfo.CHECK);
+                        if (thisRun == LoginActivity.this.run && stage == at) web.loadUrl(BuildInfo.CHECK);
                     }
                 }, 2000);
             }

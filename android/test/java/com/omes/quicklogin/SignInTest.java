@@ -8,7 +8,7 @@ import org.junit.Test;
 public class SignInTest {
     static final String CAS = "https://cas.xmu.edu.my";
     final Set<String> trusted = new HashSet<String>();
-    final SignIn s = new SignIn(new HostPolicy(trusted), 0);
+    final SignIn s = new SignIn(new HostPolicy(trusted), 0, 30000);
 
     static Page form(String origin, boolean empty, boolean ready, boolean extra, String error) {
         return new Page(origin, true, empty, ready, extra, error);

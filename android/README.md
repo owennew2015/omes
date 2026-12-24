@@ -1,8 +1,8 @@
 # Quick Login
 
 A small Android app: tap a saved account's name and it forgets and rejoins **Student-5G**, signs in on
-the Wi-Fi page if there is one, then opens **acad.xmu.edu.my** in the phone's browser. The browser can save and
-fill in the acad login. (Signing in inside the app failed on the owner's phone: its connections were cut off.)
+the Wi-Fi page if there is one, then opens **acad.xmu.edu.my** signed in with
+the same account. If acad won't open in the app, it opens in the phone's browser instead.
 
 ## Install
 1. Open `quick-login.apk` on the phone. Allow your browser or file app to install apps if asked.

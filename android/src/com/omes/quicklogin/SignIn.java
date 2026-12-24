@@ -6,14 +6,16 @@ final class SignIn {
 
     private static final int MAX_FILLS = 3;
     private final HostPolicy policy;
+    private final int patience; // how long to wait for a login form
     private long waitingSince;
     private int fills;
     private long filledAt = -1, pressedAt = -1;
     private Act settled;
 
-    SignIn(HostPolicy policy, long now) {
+    SignIn(HostPolicy policy, long now, int patience) {
         this.policy = policy;
         this.waitingSince = now;
+        this.patience = patience;
     }
 
     void filled(long now) {
@@ -38,7 +40,7 @@ final class SignIn {
             waitingSince = now;
             return Act.ASK;
         }
-        return now - waitingSince > 30000 ? Act.TIMEOUT : Act.WAIT;
+        return now - waitingSince > patience ? Act.TIMEOUT : Act.WAIT;
     }
 
     private Act afterFill(long now, Page page) {
