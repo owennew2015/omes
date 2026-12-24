@@ -1,0 +1,90 @@
+package com.omes.quicklogin;
+
+import static org.junit.Assert.*;
+import com.omes.quicklogin.WifiJoin.State;
+import java.util.*;
+import org.junit.Test;
+
+public class WifiJoinTest {
+    static class FakeWifi implements Wifi {
+        boolean location = true, on = true, ownsSaved = true, addWorks = true, inRange = true, network = true;
+        String security = "open", connected;
+        List<Integer> saved = new ArrayList<Integer>();
+        List<String> log = new ArrayList<String>();
+        public boolean locationOn() { return location; }
+        public boolean isOn() { return on; }
+        public void turnOn() { log.add("turnOn"); on = true; }
+        public List<Integer> saved(String ssid) { return new ArrayList<Integer>(saved); }
+        public boolean forget(int id) {
+            log.add("forget " + id);
+            if (!ownsSaved) return false;
+            saved.remove((Integer) id); connected = null; return true;
+        }
+        public String connectedTo() { return connected; }
+        public String security(String ssid) { return inRange ? security : null; }
+        public int addOpen(String ssid) { log.add("add " + ssid); if (!addWorks) return -1; saved.add(9); return 9; }
+        public void connect(int id) { log.add("connect " + id); if (inRange) connected = "Student-5G"; }
+        public boolean hasNetwork() { return network; }
+    }
+    final FakeWifi w = new FakeWifi();
+
+    State run(int seconds) {
+        WifiJoin j = new WifiJoin(w, "Student-5G", 0);
+        State s = State.WORKING;
+        for (long t = 0; t <= seconds * 1000L && s == State.WORKING; t += 500) s = j.next(t);
+        return s;
+    }
+
+    @Test public void forgetsThenAddsThenJoins() {
+        w.saved.add(4); w.connected = "Student-5G";
+        assertEquals(State.JOINED, run(60));
+        assertEquals(Arrays.asList("forget 4", "add Student-5G", "connect 9"), w.log);
+    }
+    @Test public void joinsWhenNothingWasSaved() {
+        assertEquals(State.JOINED, run(60));
+        assertEquals(Arrays.asList("add Student-5G", "connect 9"), w.log);
+    }
+    @Test public void turnsWifiOnFirst() {
+        w.on = false;
+        assertEquals(State.JOINED, run(60));
+        assertEquals("turnOn", w.log.get(0));
+    }
+    @Test public void saysWhenWifiWillNotTurnOn() {
+        final FakeWifi stuck = new FakeWifi() { public void turnOn() { log.add("turnOn"); } };
+        stuck.on = false;
+        WifiJoin j = new WifiJoin(stuck, "Student-5G", 0);
+        assertEquals(State.WORKING, j.next(0));
+        assertEquals(State.WORKING, j.next(5000));
+        assertEquals(State.TURN_ON_WIFI, j.next(10001));
+        assertEquals(1, stuck.log.size());
+    }
+    @Test public void asksToForgetByHandWhenThePhoneSavedIt() {
+        w.saved.add(4); w.ownsSaved = false;
+        assertEquals(State.FORGET_BY_HAND, run(60));
+        assertFalse(w.log.contains("add Student-5G"));
+    }
+    @Test public void asksToForgetByHandWhenAddingIsRefused() {
+        w.addWorks = false;
+        assertEquals(State.FORGET_BY_HAND, run(60));
+    }
+    @Test public void needsLocation() {
+        w.location = false;
+        assertEquals(State.TURN_ON_LOCATION, run(60));
+        assertTrue(w.log.isEmpty());
+    }
+    @Test public void saysWhenOutOfRange() {
+        w.inRange = false;
+        assertEquals(State.WORKING, run(20));
+        w.log.clear(); w.saved.clear();
+        assertEquals(State.NOT_FOUND, run(60));
+    }
+    @Test public void saysWhenInRangeButWillNotConnect() {
+        w.network = false;
+        assertEquals(State.FAILED, run(60));
+    }
+    @Test public void refusesANetworkThatIsNotOpen() {
+        w.security = "enterprise"; w.saved.add(4);
+        assertEquals(State.NOT_OPEN, run(60));
+        assertTrue("nothing is forgotten", w.log.isEmpty());
+    }
+}
