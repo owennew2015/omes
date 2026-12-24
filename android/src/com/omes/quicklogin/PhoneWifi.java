@@ -85,17 +85,18 @@ final class PhoneWifi implements Wifi {
         List<ScanResult> seen = wifi.getScanResults();
         if (seen != null) for (ScanResult r : seen) {
             if (!ssid.equals(r.SSID)) continue;
-            if (r.capabilities.contains("EAP")) found = "enterprise";
-            else if (r.capabilities.matches(".*(PSK|WEP|SAE).*")) found = "password";
-            else return "open";
+            // A locked access point wins over an open one with the same name, which anyone could set up.
+            if (r.capabilities.contains("PSK")) return PASSWORD;
+            if (found == null || found.equals(OPEN)) found = r.capabilities.matches(".*(EAP|WEP|SAE).*") ? r.capabilities : OPEN;
         }
         return found;
     }
 
-    @Override public int addOpen(String ssid) {
+    @Override public int add(String ssid, String password) {
         WifiConfiguration c = new WifiConfiguration();
         c.SSID = quote(ssid);
-        c.allowedKeyManagement.set(WifiConfiguration.KeyMgmt.NONE);
+        c.allowedKeyManagement.set(password == null ? WifiConfiguration.KeyMgmt.NONE : WifiConfiguration.KeyMgmt.WPA_PSK);
+        if (password != null) c.preSharedKey = quote(password);
         return wifi.addNetwork(c);
     }
 

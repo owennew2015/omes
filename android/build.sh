@@ -1,6 +1,7 @@
 #!/bin/bash
 # Builds build/quick-login.apk. The signing key stays outside git: KEYSTORE=/path/key.jks KEYPASS=... ./build.sh
 # Without one, a throwaway key is made in build/ (updates then need an uninstall first).
+# WIFI_PASSWORD is the shared Student-5G password from the student handbook; without it the app asks once.
 # SSID, ACAD and CHECK can be overridden to try the app against a test network.
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -14,7 +15,7 @@ cat > $W/gen/com/omes/quicklogin/BuildInfo.java <<J
 package com.omes.quicklogin;
 /** Made by build.sh. */
 final class BuildInfo {
-    static final String SSID = "$SSID", ACAD = "$ACAD", ACAD_ORIGIN = "$(sed -E 's|^(https?://[^/]+).*|\1|' <<<"$ACAD")", CHECK = "$CHECK";
+    static final String SSID = "$SSID", ACAD = "$ACAD", ACAD_ORIGIN = "$(sed -E 's|^(https?://[^/]+).*|\1|' <<<"$ACAD")", CHECK = "$CHECK", WIFI_PASSWORD = "${WIFI_PASSWORD:-}";
     private BuildInfo() {}
 }
 J

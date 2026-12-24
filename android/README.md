@@ -19,8 +19,11 @@ the Wi-Fi page, then opens **acad.xmu.edu.my** signed in with the same account.
 
 ## Build and test
     sudo apt-get install aapt apksigner zipalign    # plus a JDK
-    KEYSTORE=/path/key.jks KEYPASS=... ./build.sh    # build/quick-login.apk
+    WIFI_PASSWORD=... KEYSTORE=/path/key.jks KEYPASS=... ./build.sh    # build/quick-login.apk
     test/run.sh                                      # needs Node and Playwright's Chromium
+
+`WIFI_PASSWORD` is the Wi-Fi password all students share (see the student handbook). Leave it out and
+the app asks for it once.
 
 Updates install over the old version only if signed with the same key.
 

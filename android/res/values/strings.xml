@@ -22,7 +22,7 @@
     <string name="delete_yes">Delete</string>
     <string name="cancel">Cancel</string>
     <string name="required">Fill this in</string>
-    <string name="save_failed">Couldn\'t save the account. Please try again.</string>
+    <string name="save_failed">Couldn\'t save. Please try again.</string>
 
     <string name="step_join">Join Student-5G</string>
     <string name="step_wifi">Sign in to the Wi-Fi</string>
@@ -45,7 +45,12 @@
     <string name="turn_on_wifi">Turn on Wi-Fi, then come back here.</string>
     <string name="forget_by_hand">One-time step: your phone already has Student-5G saved, and Android only lets you remove it. In Wi-Fi settings, press and hold Student-5G (or tap its gear), choose Forget, then come back here.</string>
     <string name="not_found">Student-5G isn\'t in range here.</string>
-    <string name="not_open">Student-5G is asking for a password before joining, which this app doesn\'t support yet.</string>
+    <string name="unsupported">Student-5G uses a kind of security this app doesn\'t support yet: %1$s</string>
+    <string name="wifi_password">Shared Wi-Fi password</string>
+    <string name="needs_wifi_password">Enter the Wi-Fi password all students use for Student-5G. This isn\'t your own student password. You only do this once.</string>
+    <string name="check_wifi_password">The phone couldn\'t join Student-5G. If the Wi-Fi password all students use has changed, correct it here. This isn\'t your own student password.</string>
+    <string name="wifi_password_short">A Wi-Fi password has at least 8 characters</string>
+    <string name="save_and_retry">Save and try again</string>
     <string name="join_failed">Student-5G is in range but the phone couldn\'t join it.</string>
     <string name="ask_address">This sign-in page is at an address the app doesn\'t know:\n%1$s\n\nOnly continue if this is the usual page you see.</string>
     <string name="ask_plain">\n\nIt isn\'t encrypted, so others on the Wi-Fi could see your password.</string>

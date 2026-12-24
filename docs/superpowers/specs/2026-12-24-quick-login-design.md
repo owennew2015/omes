@@ -27,6 +27,9 @@ twice, every time. One tap on an account name should do both.
 - Forget/join only works for apps targeting Android 9 (API 28) or lower. minSdk 24, targetSdk 28.
   Cost: Play Protect warns that the app was built for an older Android version.
 - Reading the current Wi-Fi name needs the location permission and location switched on.
+- Student-5G has one Wi-Fi password shared by all students (2025 and 2026 student handbooks); the
+  sign-in page with the student ID comes after joining. The app is built with that password, which is
+  not in this repository, and offers a box to correct it if joining fails.
 - The Wi-Fi sign-in page cannot be reached from outside campus, so it is untested until used there.
 
 ## Approaches
