@@ -11,6 +11,8 @@ the Wi-Fi page, then opens **acad.xmu.edu.my** signed in with the same account.
 4. Tap the name. Allow location ("Precise", "While using the app"); Android hides Wi-Fi names without it.
 5. First time only: if the phone already has Student-5G saved, the app asks you to forget it by hand.
    After that it forgets and rejoins it by itself, with no "Trust" question.
+6. Xiaomi phones can block apps from changing the Wi-Fi. If the app says so, allow **Change Wi-Fi connectivity**
+   for it under Settings > Apps > Permissions > Other permissions.
 
 ## Good to know
 - Passwords are encrypted on the phone and are not in this repository or in backups. Anyone who can

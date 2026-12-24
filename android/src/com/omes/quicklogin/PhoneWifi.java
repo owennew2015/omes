@@ -1,5 +1,6 @@
 package com.omes.quicklogin;
 
+import android.app.AppOpsManager;
 import android.content.Context;
 import android.location.LocationManager;
 import android.net.ConnectivityManager;
@@ -13,6 +14,9 @@ import android.net.wifi.WifiEnterpriseConfig;
 import android.net.wifi.WifiInfo;
 import android.net.wifi.WifiManager;
 import android.os.Build;
+import android.os.Bundle;
+import android.os.Process;
+import android.os.UserManager;
 import android.provider.Settings;
 import java.io.IOException;
 import java.io.InputStream;
@@ -70,6 +74,36 @@ final class PhoneWifi implements Wifi {
 
     @Override public boolean isOn() { return wifi.isWifiEnabled(); }
     @Override public void turnOn() { wifi.setWifiEnabled(true); }
+
+    @Override public boolean allowed() { return mode("android:change_wifi_state") == AppOpsManager.MODE_ALLOWED; }
+
+    /** Android's per-app switch for changing the Wi-Fi. It is on by default, but the phone or its owner can turn it off. */
+    private int mode(String op) {
+        try {
+            return ((AppOpsManager) context.getSystemService(Context.APP_OPS_SERVICE))
+                    .checkOpNoThrow(op, Process.myUid(), context.getPackageName());
+        } catch (IllegalArgumentException e) {
+            return AppOpsManager.MODE_ALLOWED; // an Android version without this switch
+        }
+    }
+
+    /** What the phone says about changing the Wi-Fi, for a screenshot when it refuses. Holds nothing personal. */
+    String details(String ssid) {
+        Bundle limits = ((UserManager) context.getSystemService(Context.USER_SERVICE)).getUserRestrictions();
+        return "Android " + Build.VERSION.RELEASE + ", " + Build.MANUFACTURER + ", switch " + mode("android:change_wifi_state")
+                + ", Xiaomi switch " + xiaomiMode() + ", saved " + saved(ssid).size()
+                + (limits.getBoolean("no_config_wifi") || limits.getBoolean("no_add_wifi_config") ? ", restricted" : "");
+    }
+
+    /** Xiaomi keeps a second switch of its own, number 10001, that Android's normal check may not show. */
+    private String xiaomiMode() {
+        try {
+            return String.valueOf(AppOpsManager.class.getMethod("checkOpNoThrow", int.class, int.class, String.class)
+                    .invoke(context.getSystemService(Context.APP_OPS_SERVICE), 10001, Process.myUid(), context.getPackageName()));
+        } catch (Exception e) {
+            return "none";
+        }
+    }
 
     @Override public List<Integer> saved(String ssid) {
         List<Integer> ids = new ArrayList<Integer>();

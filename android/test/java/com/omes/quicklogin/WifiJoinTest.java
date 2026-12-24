@@ -7,24 +7,25 @@ import org.junit.Test;
 
 public class WifiJoinTest {
     static class FakeWifi implements Wifi {
-        boolean location = true, on = true, ownsSaved = true, addWorks = true, inRange = true, network = true;
+        boolean location = true, on = true, ownsSaved = true, addWorks = true, inRange = true, network = true, allowed = true;
         String security = Wifi.OPEN, connected;
         List<Integer> saved = new ArrayList<Integer>();
         List<String> log = new ArrayList<String>();
         public boolean locationOn() { return location; }
         public boolean isOn() { return on; }
+        public boolean allowed() { return allowed; }
         public void turnOn() { log.add("turnOn"); on = true; }
         public List<Integer> saved(String ssid) { return new ArrayList<Integer>(saved); }
         public boolean forget(int id) {
             log.add("forget " + id);
-            if (!ownsSaved || !saved.removeAll(Collections.singleton(id))) return false;
+            if (!allowed || !ownsSaved || !saved.removeAll(Collections.singleton(id))) return false;
             connected = null; return true;
         }
         public String connectedTo() { return connected; }
         public String security(String ssid) { return inRange ? security : null; }
         public int add(String ssid, String user, String password) {
             log.add("add " + ssid + (user == null ? "" : " as " + user + "/" + password));
-            if (!addWorks) return -1;
+            if (!allowed || !addWorks) return -1;
             saved.add(9); return 9;
         }
         public void connect(int id) { log.add("connect " + id); if (inRange) connected = "Student-5G"; }
@@ -72,9 +73,13 @@ public class WifiJoinTest {
         assertEquals(State.FORGET_BY_HAND, run(60));
         assertFalse(w.log.contains("add Student-5G"));
     }
-    @Test public void asksToForgetByHandWhenAddingIsRefused() {
+    @Test public void saysThePhoneIsBlockingTheAppWhenNothingIsSavedButAddingIsRefused() {
         w.addWorks = false;
-        assertEquals(State.FORGET_BY_HAND, run(60));
+        assertEquals(State.BLOCKED, run(60));
+    }
+    @Test public void saysThePhoneIsBlockingTheAppRatherThanAskingToForget() {
+        w.saved.add(4); w.allowed = false;
+        assertEquals("forgetting by hand would not help", State.BLOCKED, run(60));
     }
     @Test public void needsLocation() {
         w.location = false;

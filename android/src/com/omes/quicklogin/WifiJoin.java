@@ -5,7 +5,7 @@ import java.util.HashSet;
 /** Forgets one Wi-Fi network, adds it again and joins it. Call next() a few times a second. */
 final class WifiJoin {
     enum State {
-        WORKING, JOINED, TURN_ON_WIFI, TURN_ON_LOCATION, NOT_FOUND, UNSUPPORTED, FORGET_BY_HAND, CHECK_LOGIN, FAILED
+        WORKING, JOINED, TURN_ON_WIFI, TURN_ON_LOCATION, NOT_FOUND, UNSUPPORTED, BLOCKED, FORGET_BY_HAND, CHECK_LOGIN, FAILED
     }
     private enum Step { TURN_ON, LOOK, FORGET, LEAVE, JOIN }
 
@@ -43,12 +43,14 @@ final class WifiJoin {
                 return go(Step.FORGET, now);
             case FORGET:
                 // Android 12 and newer list one saved network twice, under the same id.
-                for (int saved : new HashSet<Integer>(wifi.saved(ssid))) if (!wifi.forget(saved)) return State.FORGET_BY_HAND;
+                for (int saved : new HashSet<Integer>(wifi.saved(ssid))) {
+                    if (!wifi.forget(saved)) return wifi.allowed() ? State.FORGET_BY_HAND : State.BLOCKED;
+                }
                 return go(Step.LEAVE, now);
             case LEAVE:
                 if (ssid.equals(wifi.connectedTo()) && now - since < 6000) return State.WORKING;
                 id = wifi.add(ssid, login ? user : null, login ? password : null);
-                if (id < 0) return State.FORGET_BY_HAND;
+                if (id < 0) return State.BLOCKED; // nothing is saved any more, so forgetting by hand can't help
                 wifi.connect(id);
                 return go(Step.JOIN, now);
             default:

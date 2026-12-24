@@ -3,6 +3,7 @@ package com.omes.quicklogin;
 import android.Manifest;
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.content.ActivityNotFoundException;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -137,9 +138,12 @@ public class LoginActivity extends Activity {
             begin(Stage.JOIN);
         } else {
             mark(R.id.step_join, R.string.step_join, '!');
-            problem(getString(R.string.no_permission), R.string.app_settings, new Intent(
-                    Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName())));
+            problem(getString(R.string.no_permission), R.string.app_settings, appSettings());
         }
+    }
+
+    private Intent appSettings() {
+        return new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName()));
     }
 
     /** Starts from the Wi-Fi, or straight from acad when the person skips the Wi-Fi. */
@@ -204,6 +208,13 @@ public class LoginActivity extends Activity {
             case TURN_ON_WIFI: problem(getString(R.string.turn_on_wifi), R.string.wifi_settings, wifiSettings); return;
             case TURN_ON_LOCATION:
                 problem(getString(R.string.turn_on_location), R.string.location_settings, new Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS));
+                return;
+            case BLOCKED:
+                Intent xiaomi = new Intent().putExtra("extra_pkgname", getPackageName()).setClassName(
+                        "com.miui.securitycenter", "com.miui.permcenter.permissions.PermissionsEditorActivity");
+                boolean isXiaomi = getPackageManager().resolveActivity(xiaomi, 0) != null;
+                problem(getString(isXiaomi ? R.string.blocked_xiaomi : R.string.blocked) + "\n\n" + wifi.details(BuildInfo.SSID),
+                        R.string.app_settings, isXiaomi ? xiaomi : appSettings());
                 return;
             case FORGET_BY_HAND: problem(getString(R.string.forget_by_hand), R.string.wifi_settings, wifiSettings); return;
             case NOT_FOUND: problem(getString(R.string.not_found)); return;
@@ -493,7 +504,11 @@ public class LoginActivity extends Activity {
             button(R.id.first, settingsLabel, new Runnable() {
                 @Override public void run() {
                     retryOnReturn = true;
-                    startActivity(settings);
+                    try {
+                        startActivity(settings);
+                    } catch (ActivityNotFoundException | SecurityException e) {
+                        startActivity(appSettings()); // phone makers move and lock their own settings pages
+                    }
                 }
             });
             button(R.id.second, R.string.again, again);
