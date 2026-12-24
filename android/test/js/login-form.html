@@ -1,0 +1,32 @@
+<!doctype html><html><body><div id="root"></div>
+<script src="/react.js"></script><script src="/react-dom.js"></script><script src="/moment.js"></script><script src="/antd.js"></script>
+<style>.ant-modal-confirm{position:fixed;top:0;left:0}</style>
+<script>
+// Copy of how the university login form behaves: the button only works once React has seen both
+// values, leaving the ID box checks whether a code is needed, and a wrong password opens a pop-up.
+var h = React.createElement, q = new URLSearchParams(location.search);
+window.submits = [];
+class Form extends React.Component {
+  constructor(p) { super(p); this.state = { u: '', p: '', otp: false, busy: false }; }
+  render() {
+    var s = this.state, me = this;
+    return h('form', { name: 'accountForm', style: { display: s.busy ? 'none' : 'block' }, onSubmit: e => e.preventDefault() },
+      h(antd.Input, { id: 'userName', size: 'large', placeholder: 'Enter Campus ID', value: s.u, onChange: e => me.setState({ u: e.target.value }),
+        onBlur: e => { if (e.target.value === 'NEEDSCODE') me.setState({ otp: true }); } }),
+      h(antd.Input.Password, { id: 'password', size: 'large', autoComplete: 'new-password', value: s.p, onChange: e => me.setState({ p: e.target.value }) }),
+      q.has('question') && h(antd.Input, { id: 'captcha', placeholder: 'Answer' }),
+      s.otp && h(antd.Input.Password, { id: 'otpcode' }),
+      h('input', { id: 'rememberMe', type: 'checkbox' }), h('a', null, 'Forgot Password?'),
+      h(antd.Button, { type: 'primary', size: 'large', disabled: !(s.u && s.p), onClick: () => {
+        window.submits.push([s.u, s.p]); me.setState({ busy: true });
+        setTimeout(() => {
+          if (s.p === 'wrong') { me.setState({ busy: false }); antd.Modal.error({ title: 'Login failure', content: 'Incorrect password' }); }
+          else document.getElementById('root').innerHTML = '<h1>Welcome</h1>';
+        }, 100);
+      } }, q.has('zh') ? '登录' : 'Login'));
+  }
+}
+ReactDOM.render(h(Form), document.getElementById('root'));
+</script>
+<form style="display:none"><input type="text" id="id_xtx_version"><input type="password" id="hidden_pw"></form>
+</body></html>
