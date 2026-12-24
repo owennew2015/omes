@@ -9,10 +9,10 @@ the Wi-Fi page, then opens **acad.xmu.edu.my** signed in with the same account.
    only lets apps written for Android 9 or lower forget and rejoin Wi-Fi networks.
 3. Open the app, tap **Add account**, and enter a name, student ID and password.
 4. Tap the name. Allow location ("Precise", "While using the app"); Android hides Wi-Fi names without it.
-5. First time only: if the phone already has Student-5G saved, the app asks you to forget it by hand.
-   After that it forgets and rejoins it by itself, with no "Trust" question.
-6. Xiaomi phones can block apps from changing the Wi-Fi. If the app says so, allow **Change Wi-Fi connectivity**
-   for it under Settings > Apps > Permissions > Other permissions.
+5. If the phone asks "Save this network?", tap **Save**. Android 11 and newer ask this when the phone doesn't let
+   the app change the Wi-Fi itself (Xiaomi phones), or when Student-5G was saved by hand before. Saving replaces the
+   account that was there, so nothing has to be forgotten. There is no "Trust" question.
+   On Android 10 and older the app asks you to forget Student-5G by hand once instead.
 
 ## Good to know
 - Passwords are encrypted on the phone and are not in this repository or in backups. Anyone who can

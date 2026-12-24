@@ -2,6 +2,7 @@ package com.omes.quicklogin;
 
 import android.app.AppOpsManager;
 import android.content.Context;
+import android.content.Intent;
 import android.location.LocationManager;
 import android.net.ConnectivityManager;
 import android.net.Network;
@@ -13,6 +14,7 @@ import android.net.wifi.WifiConfiguration;
 import android.net.wifi.WifiEnterpriseConfig;
 import android.net.wifi.WifiInfo;
 import android.net.wifi.WifiManager;
+import android.net.wifi.WifiNetworkSuggestion;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Process;
@@ -33,9 +35,10 @@ final class PhoneWifi implements Wifi {
     private final WifiManager wifi;
     private final ConnectivityManager connectivity;
     private volatile Network network;
+    private volatile int connections;
 
     private final ConnectivityManager.NetworkCallback watcher = new ConnectivityManager.NetworkCallback() {
-        @Override public void onAvailable(Network n) { network = n; }
+        @Override public void onAvailable(Network n) { network = n; connections++; }
         @Override public void onLost(Network n) {
             if (!n.equals(network)) return;
             network = null;
@@ -140,16 +143,23 @@ final class PhoneWifi implements Wifi {
         } else {
             c.allowedKeyManagement.set(WifiConfiguration.KeyMgmt.WPA_EAP);
             c.allowedKeyManagement.set(WifiConfiguration.KeyMgmt.IEEE8021X);
-            c.enterpriseConfig.setEapMethod(WifiEnterpriseConfig.Eap.PEAP);
-            c.enterpriseConfig.setPhase2Method(WifiEnterpriseConfig.Phase2.MSCHAPV2);
-            c.enterpriseConfig.setIdentity(user);
-            c.enterpriseConfig.setPassword(password);
-            // This is what tapping "Trust" does by hand, but stricter: the login is only ever sent to a
-            // network that proves it belongs to the university, never to a fake one with the same name.
-            c.enterpriseConfig.setCaCertificates(universityCertificates());
-            c.enterpriseConfig.setDomainSuffixMatch("xmu.edu.my");
+            c.enterpriseConfig = login(user, password);
         }
         return wifi.addNetwork(c);
+    }
+
+    /** The university's kind of Wi-Fi login, for one person. */
+    private WifiEnterpriseConfig login(String user, String password) {
+        WifiEnterpriseConfig e = new WifiEnterpriseConfig();
+        e.setEapMethod(WifiEnterpriseConfig.Eap.PEAP);
+        e.setPhase2Method(WifiEnterpriseConfig.Phase2.MSCHAPV2);
+        e.setIdentity(user);
+        e.setPassword(password);
+        // This is what tapping "Trust" does by hand, but stricter: the login is only ever sent to a
+        // network that proves it belongs to the university, never to a fake one with the same name.
+        e.setCaCertificates(universityCertificates());
+        e.setDomainSuffixMatch("xmu.edu.my");
+        return e;
     }
 
     private X509Certificate[] universityCertificates() {
@@ -172,6 +182,23 @@ final class PhoneWifi implements Wifi {
     }
 
     @Override public boolean hasNetwork() { return network != null; }
+
+    @Override public int connections() { return connections; }
+
+    @Override public boolean canSave() {
+        return Build.VERSION.SDK_INT >= 30
+                && context.getPackageManager().resolveActivity(new Intent(Settings.ACTION_WIFI_ADD_NETWORKS), 0) != null;
+    }
+
+    /** Opens the phone's own "Save this network?" question. Saving replaces any login the
+     *  phone had for it, then connects. The user is null for an open network. */
+    Intent saveQuestion(String ssid, String user, String password) {
+        WifiNetworkSuggestion.Builder network = new WifiNetworkSuggestion.Builder().setSsid(ssid);
+        if (user != null) network.setWpa2EnterpriseConfig(login(user, password));
+        ArrayList<WifiNetworkSuggestion> list = new ArrayList<WifiNetworkSuggestion>();
+        list.add(network.build());
+        return new Intent(Settings.ACTION_WIFI_ADD_NETWORKS).putParcelableArrayListExtra(Settings.EXTRA_WIFI_NETWORK_LIST, list);
+    }
 
     private static String quote(String ssid) { return "\"" + ssid + "\""; }
 }

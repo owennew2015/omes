@@ -44,8 +44,9 @@
     <string name="turn_on_location">Turn on Location so the app can see Student-5G, then come back here.</string>
     <string name="turn_on_wifi">Turn on Wi-Fi, then come back here.</string>
     <string name="forget_by_hand">One-time step: your phone already has Student-5G saved, and Android only lets you remove it. In Wi-Fi settings, tap the arrow or gear next to Student-5G, choose Forget, then come back here.</string>
-    <string name="blocked_xiaomi">Your phone is stopping Quick Login from changing the Wi-Fi.\n\nTap the button and allow \"Change Wi-Fi connectivity\" (it may be under Other permissions). Then come back here.</string>
-    <string name="blocked">Your phone is stopping Quick Login from changing the Wi-Fi.\n\nTap the button, find \"Wi-Fi control\" and allow it. Then come back here.</string>
+    <string name="tap_save">Tap Save when your phone asks to save Student-5G.</string>
+    <string name="not_saved">Student-5G wasn\'t saved, so the phone can\'t join it. Tap Try again, then tap Save when your phone asks.</string>
+    <string name="blocked">Your phone won\'t let Quick Login set up Student-5G. If the app settings have \"Wi-Fi control\", allow it, then come back here.</string>
     <string name="not_found">Student-5G isn\'t in range here.</string>
     <string name="unsupported">Student-5G uses a kind of security this app doesn\'t support yet: %1$s</string>
     <string name="check_login">The phone couldn\'t join Student-5G with this account. Check the student ID and password under Edit, or move closer to the Wi-Fi and try again.</string>

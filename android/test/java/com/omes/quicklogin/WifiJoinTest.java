@@ -7,7 +7,8 @@ import org.junit.Test;
 
 public class WifiJoinTest {
     static class FakeWifi implements Wifi {
-        boolean location = true, on = true, ownsSaved = true, addWorks = true, inRange = true, network = true, allowed = true;
+        boolean location = true, on = true, ownsSaved = true, addWorks = true, inRange = true, network = true, allowed = true, canSave;
+        int connections = 1;
         String security = Wifi.OPEN, connected;
         List<Integer> saved = new ArrayList<Integer>();
         List<String> log = new ArrayList<String>();
@@ -30,6 +31,8 @@ public class WifiJoinTest {
         }
         public void connect(int id) { log.add("connect " + id); if (inRange) connected = "Student-5G"; }
         public boolean hasNetwork() { return network; }
+        public boolean canSave() { return canSave; }
+        public int connections() { return connections; }
     }
     final FakeWifi w = new FakeWifi();
 
@@ -127,5 +130,62 @@ public class WifiJoinTest {
         w.security = "[WPA2-PSK-CCMP][ESS]"; w.saved.add(4);
         assertEquals(State.UNSUPPORTED, run(60));
         assertTrue("nothing is forgotten", w.log.isEmpty());
+    }
+
+    // Android 11 and newer: when the app may not change the Wi-Fi itself, the phone offers to save the login.
+
+    WifiJoin asked() {
+        w.canSave = true; w.allowed = false; w.security = Wifi.LOGIN;
+        WifiJoin j = new WifiJoin(w, "Student-5G", "ABC1", "pw", 0);
+        State s = State.WORKING;
+        for (long t = 0; t <= 5000 && s == State.WORKING; t += 500) s = j.next(t);
+        assertEquals(State.SAVE, s);
+        return j;
+    }
+    @Test public void letsThePhoneSaveTheLoginInsteadOfAskingToForget() {
+        w.saved.add(4); // saved by hand, so the app may not forget it
+        WifiJoin j = asked();
+        for (long t = 6000; t < 300000; t += 500) assertEquals("no hurry while the person reads", State.WORKING, j.next(t));
+        j.answered(true, 300000);
+        assertEquals(State.WORKING, j.next(300500));
+        w.connected = "Student-5G"; w.connections++;
+        assertEquals(State.JOINED, j.next(303000));
+    }
+    @Test public void letsThePhoneSaveTheLoginWhenAddingIsRefused() {
+        WifiJoin j = asked();
+        assertTrue(w.saved.isEmpty());
+        j.answered(true, 6000);
+        w.connected = "Student-5G"; w.connections++;
+        assertEquals(State.JOINED, j.next(7000));
+    }
+    @Test public void doesNotMistakeThePreviousAccountsConnectionForTheNewOne() {
+        w.saved.add(4); w.connected = "Student-5G";
+        WifiJoin j = asked();
+        j.answered(true, 6000);
+        assertEquals("still the old connection", State.WORKING, j.next(7000));
+        w.connected = null;
+        assertEquals(State.WORKING, j.next(9000));
+        w.connected = "Student-5G"; w.connections++;
+        assertEquals(State.JOINED, j.next(12000));
+    }
+    @Test public void acceptsAConnectionThatStaysUpBecauseTheLoginIsTheSame() {
+        w.saved.add(4); w.connected = "Student-5G";
+        WifiJoin j = asked();
+        j.answered(true, 6000);
+        assertEquals(State.WORKING, j.next(10000));
+        assertEquals(State.JOINED, j.next(16500));
+    }
+    @Test public void saysSoWhenThePersonDoesNotSave() {
+        WifiJoin j = asked();
+        j.answered(false, 6000);
+        assertEquals(State.NOT_SAVED, j.next(6500));
+    }
+    @Test public void suggestsCheckingTheLoginWhenASavedOneDoesNotJoin() {
+        WifiJoin j = asked();
+        j.answered(true, 6000);
+        w.log.clear();
+        assertEquals(State.WORKING, j.next(40000));
+        assertEquals(State.CHECK_LOGIN, j.next(46500));
+        assertTrue("the phone owns this one, so the app leaves it alone", w.log.isEmpty());
     }
 }

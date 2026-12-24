@@ -22,8 +22,13 @@ twice, every time. One tap on an account name should do both.
 - Cookies and site storage are cleared at the start of each tap, so accounts never mix.
 
 ## Constraints
-- Android lets an app forget only networks that app added. If the phone already has Student-5G saved,
-  the person must forget it once by hand; the app detects this and opens Wi-Fi settings.
+- Android lets an app forget only networks that app added, and some phones refuse to let it add any (seen on
+  the owner's Xiaomi with Android 16, reason unknown; its settings have no switch for it). In both cases, on
+  Android 11 and newer, the app hands the login to the phone's own "Save this network?" question
+  (`ACTION_WIFI_ADD_NETWORKS`): one tap, replaces the account saved before, needs no rights for the app.
+  Older phones are asked to forget Student-5G by hand once.
+- Right after saving, the phone may still be connected with the previous account, so the app waits for a new
+  connection, or 10 seconds when the login didn't change.
 - Forget/join only works for apps targeting Android 9 (API 28) or lower. minSdk 24, targetSdk 28.
   Cost: Play Protect warns that the app was built for an older Android version.
 - Reading the current Wi-Fi name needs the location permission and location switched on.

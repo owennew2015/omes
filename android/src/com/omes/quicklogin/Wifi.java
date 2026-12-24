@@ -21,4 +21,8 @@ interface Wifi {
     int add(String ssid, String user, String password);
     void connect(int id);
     boolean hasNetwork();
+    /** How many times the Wi-Fi has connected so far, to tell a new connection from the one before it. */
+    int connections();
+    /** True when the phone can offer to save a login itself, which needs no rights for this app. */
+    boolean canSave();
 }

@@ -34,6 +34,7 @@ import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Scanner;
 import java.util.Set;
 import org.json.JSONException;
@@ -43,7 +44,7 @@ import org.json.JSONObject;
 public class LoginActivity extends Activity {
     private enum Stage { JOIN, WIFI_PAGE, ACAD, DONE, STOPPED }
 
-    private static final int TICK = 500;
+    private static final int TICK = 500, SAVE = 2;
     private final Handler handler = new Handler();
     private final Set<String> trusted = new HashSet<String>();
 
@@ -209,19 +210,40 @@ public class LoginActivity extends Activity {
             case TURN_ON_LOCATION:
                 problem(getString(R.string.turn_on_location), R.string.location_settings, new Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS));
                 return;
-            case BLOCKED:
-                Intent xiaomi = new Intent().putExtra("extra_pkgname", getPackageName()).setClassName(
-                        "com.miui.securitycenter", "com.miui.permcenter.permissions.PermissionsEditorActivity");
-                boolean isXiaomi = getPackageManager().resolveActivity(xiaomi, 0) != null;
-                problem(getString(isXiaomi ? R.string.blocked_xiaomi : R.string.blocked) + "\n\n" + wifi.details(BuildInfo.SSID),
-                        R.string.app_settings, isXiaomi ? xiaomi : appSettings());
+            case SAVE:
+                message(getString(R.string.tap_save));
+                try {
+                    startActivityForResult(wifi.saveQuestion(BuildInfo.SSID, join.needsLogin() ? account.studentId : null,
+                            account.password), SAVE);
+                } catch (ActivityNotFoundException | SecurityException e) {
+                    blocked("no save screen");
+                }
                 return;
+            case NOT_SAVED: problem(getString(R.string.not_saved)); return;
+            case BLOCKED: blocked("no save"); return;
             case FORGET_BY_HAND: problem(getString(R.string.forget_by_hand), R.string.wifi_settings, wifiSettings); return;
             case NOT_FOUND: problem(getString(R.string.not_found)); return;
             case UNSUPPORTED: problem(getString(R.string.unsupported, wifi.security(BuildInfo.SSID))); return;
             case CHECK_LOGIN: problem(getString(R.string.check_login)); return;
             default: problem(getString(R.string.join_failed), R.string.wifi_settings, wifiSettings);
         }
+    }
+
+    /** The answer to the phone's own "Save this network?" question. */
+    @Override protected void onActivityResult(int code, int result, Intent data) {
+        if (code != SAVE || stage != Stage.JOIN) return;
+        List<Integer> outcomes = data == null ? null : data.getIntegerArrayListExtra(Settings.EXTRA_WIFI_NETWORK_RESULT_LIST);
+        if (result == RESULT_OK && outcomes != null && outcomes.contains(Settings.ADD_WIFI_RESULT_ADD_OR_UPDATE_FAILED)) {
+            blocked("save failed");
+            return;
+        }
+        hideMessage();
+        join.answered(result == RESULT_OK, SystemClock.elapsedRealtime());
+    }
+
+    /** The phone refused every way to set up the Wi-Fi. The last line says how, for a screenshot. */
+    private void blocked(String how) {
+        problem(getString(R.string.blocked) + "\n\n" + wifi.details(BuildInfo.SSID) + ", " + how, R.string.app_settings, appSettings());
     }
 
     private void newPage(Stage next, long now) {
