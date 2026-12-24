@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Quick Login</string>
-    <string name="intro">Tap a name to sign in to Student-5G, then acad.</string>
+    <string name="intro">Tap a name to join Student-5G and open acad.</string>
     <string name="empty">No accounts yet. Add one to start.</string>
     <string name="unreadable">Your saved accounts can\'t be opened on this phone any more. Please add them again.</string>
     <string name="add">Add account</string>
@@ -26,7 +26,7 @@
 
     <string name="step_join">Join Student-5G</string>
     <string name="step_wifi">Sign in to the Wi-Fi</string>
-    <string name="step_acad">Sign in to acad</string>
+    <string name="step_acad">Open acad</string>
     <string name="already">Already signed in to the Wi-Fi</string>
     <string name="skipped">Wi-Fi skipped</string>
 

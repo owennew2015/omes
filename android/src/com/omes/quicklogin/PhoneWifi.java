@@ -65,6 +65,9 @@ final class PhoneWifi implements Wifi {
     /** Sends the app's own traffic, web pages included, over this network; null means the phone's default. */
     void useForApp(Network n) { connectivity.bindProcessToNetwork(n); }
 
+    /** Whether other apps, such as the browser, use this network by now. */
+    boolean isPhonesDefault(Network n) { return n != null && n.equals(connectivity.getActiveNetwork()); }
+
     /** Tells Android to check the network again now that we're signed in, so other apps start using it. */
     void signedIn(Network n) { connectivity.reportNetworkConnectivity(n, true); }
 

@@ -45,7 +45,7 @@ import org.json.JSONObject;
 
 /** One tap's worth of work: rejoin the Wi-Fi, sign in to it, sign in to acad, then show acad. */
 public class LoginActivity extends Activity {
-    private enum Stage { JOIN, WIFI_PAGE, ACAD, DONE, STOPPED }
+    private enum Stage { JOIN, WIFI_PAGE, BROWSER, ACAD, DONE, STOPPED }
 
     private static final int TICK = 250, SAVE = 2;
     private final Handler handler = new Handler();
@@ -63,7 +63,7 @@ public class LoginActivity extends Activity {
     private Arrival arrival;
     private Network network;
     private boolean cleared, checking, pageOpened, loading, scriptBusy, retryOnReturn, failed, frontPageTried;
-    private long checkedAt, checkingSince, scriptSince, untrustedAt;
+    private long checkedAt, checkingSince, scriptSince, untrustedAt, browserSince;
     private int loadErrors;
     private String askingAbout, untrustedCertificate;
 
@@ -191,6 +191,9 @@ public class LoginActivity extends Activity {
             checkOnline(now);
             if (pageOpened) inspect(now);
             else if (signIn.next(now, null) == SignIn.Act.TIMEOUT) problem(getString(R.string.wifi_timeout));
+        } else if (stage == Stage.BROWSER) {
+            // Until the phone itself has moved over to the Wi-Fi, the browser's page could be cut off halfway.
+            if (wifi == null || wifi.isPhonesDefault(network) || now - browserSince > 5000) openBrowser();
         } else if (stage == Stage.ACAD && cleared) {
             inspect(now);
         }
@@ -262,7 +265,26 @@ public class LoginActivity extends Activity {
         askingAbout = untrustedCertificate = null;
     }
 
+    /** Hands acad to the phone's own browser, which keeps its own logins and connection. */
     private void openAcad() {
+        hideMessage();
+        mark(R.id.step_acad, R.string.step_acad, '>');
+        stage = Stage.BROWSER;
+        browserSince = SystemClock.elapsedRealtime();
+    }
+
+    private void openBrowser() {
+        if (wifi != null) wifi.useForApp(null);
+        try {
+            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(BuildInfo.ACAD)));
+            stage = Stage.DONE;
+            finish(); // so Back in the browser returns to the list of accounts
+        } catch (ActivityNotFoundException e) {
+            openAcadHere(); // a phone without a browser
+        }
+    }
+
+    private void openAcadHere() {
         hideMessage();
         mark(R.id.step_acad, R.string.step_acad, '>');
         newPage(Stage.ACAD, SystemClock.elapsedRealtime());
@@ -328,7 +350,7 @@ public class LoginActivity extends Activity {
 
     private void decide(long now, Page page) {
         if (stage == Stage.ACAD && !pageOpened) {
-            // openAcad() blanked the page. Wait until that has really happened, so nothing below can
+            // openAcadHere() blanked the page. Wait until that has really happened, so nothing below can
             // act on the Wi-Fi page we just left.
             if (page != null && "null".equals(page.origin)) {
                 pageOpened = true;
